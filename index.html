@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Currency Liquid Full</title>
-    
+
     <meta name="theme-color" content="#0f0c29">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
+
     <style>
         :root {
             --glass: rgba(255, 255, 255, 0.15);
@@ -22,13 +22,13 @@
 
         body {
             margin: 0; font-family: -apple-system, system-ui, sans-serif;
-            /* רקע כהה שמתאים לסטטוס בר */
             background: linear-gradient(45deg, #0f0c29, #302b63, #24243e);
             background-size: 400% 400%;
             animation: gradientBG 15s ease infinite;
-            height: 100vh; display: flex; flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            display: flex; flex-direction: column;
             color: var(--text); overflow: hidden;
-            /* דואג שהתוכן יתחיל מתחת לסטטוס בר באייפון */
             padding-top: env(safe-area-inset-top);
         }
 
@@ -50,13 +50,19 @@
             background: var(--glass); border: 1px solid var(--glass-border);
             color: white; font-size: 20px; display: flex;
             align-items: center; justify-content: center; z-index: 50;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px); cursor: pointer;
+        }
+
+        .rate-status {
+            position: absolute; top: 18px; right: 15px;
+            font-size: 11px; opacity: 0.65; z-index: 50;
+            cursor: pointer; user-select: none;
         }
 
         .favorites-grid {
             display: grid;
             grid-template-columns: repeat(var(--cols), 1fr);
-            gap: 10px; overflow-y: auto; padding: 50px 5px 20px 5px;
+            gap: 10px; overflow-y: auto; padding: 52px 5px 20px 5px;
             flex-grow: 1; align-content: start;
         }
 
@@ -66,7 +72,7 @@
             border-radius: 20px; padding: 10px;
             display: flex; flex-direction: column; align-items: center;
             justify-content: center; transition: all 0.1s ease;
-            text-align: center; aspect-ratio: 1/1;
+            text-align: center; aspect-ratio: 1/1; cursor: pointer;
         }
 
         .liquid-card.active {
@@ -76,7 +82,13 @@
 
         .liquid-card .flag { font-size: 24px; margin-bottom: 4px; }
         .liquid-card .code { font-weight: 600; font-size: 11px; opacity: 0.7; text-transform: uppercase; }
-        .liquid-card .val { font-size: 13px; font-weight: bold; margin-top: 4px; overflow: hidden; }
+        .liquid-card .val {
+            font-size: 13px; font-weight: bold; margin-top: 4px;
+            overflow: hidden; max-width: 100%;
+            font-variant-numeric: tabular-nums;
+            direction: ltr;
+            word-break: break-word;
+        }
 
         .keypad {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
@@ -90,6 +102,7 @@
             background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border);
             border-radius: 12px; padding: 15px; font-size: 20px;
             color: white; text-align: center; cursor: pointer;
+            user-select: none;
         }
 
         .key:active { background: rgba(255, 255, 255, 0.2); }
@@ -106,7 +119,7 @@
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .setting-section { margin-bottom: 20px; background: var(--glass); padding: 15px; border-radius: 15px; }
         .col-switcher { display: flex; gap: 8px; }
-        .col-btn { flex: 1; padding: 8px; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-radius: 8px; color: white; text-align: center; font-size: 14px; }
+        .col-btn { flex: 1; padding: 8px; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-radius: 8px; color: white; text-align: center; font-size: 14px; cursor: pointer; }
         .col-btn.active { background: var(--primary); }
         .currency-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
     </style>
@@ -115,6 +128,7 @@
 
 <div class="container">
     <button class="settings-btn" onclick="toggleModal(true)">+</button>
+    <div class="rate-status" id="rateStatus" onclick="fetchRates()">מעדכן שערים...</div>
     <div class="favorites-grid" id="grid"></div>
 
     <div class="keypad">
@@ -137,7 +151,7 @@
 <div id="settingsModal">
     <div class="modal-header">
         <h2 style="margin:0">הגדרות</h2>
-        <span style="font-size:24px" onclick="toggleModal(false)">✕</span>
+        <span style="font-size:24px; cursor:pointer" onclick="toggleModal(false)">✕</span>
     </div>
     <div class="modal-content">
         <div class="setting-section">
@@ -165,27 +179,75 @@
         "AUD": {flag: "🇦🇺", symbol: "A$"}, "HUF": {flag: "🇭🇺", symbol: "Ft"}
     };
 
-    let favorites = JSON.parse(localStorage.getItem('fav_v4')) || ["ILS", "USD", "EUR", "CZK"];
+    const API_ENDPOINTS = [
+        "https://api.frankfurter.dev/v1/latest?base=USD",
+        "https://open.er-api.com/v6/latest/USD"
+    ];
+
+    const savedFavs = JSON.parse(localStorage.getItem('fav_v4') || 'null');
+    let favorites = Array.isArray(savedFavs)
+        ? savedFavs.filter(c => currencyData[c])
+        : ["ILS", "USD", "EUR", "CZK"];
+    if (favorites.length === 0) favorites = ["ILS", "USD", "EUR", "CZK"];
+
     let baseCurrency = localStorage.getItem('base_v4') || "ILS";
+    if (!currencyData[baseCurrency]) baseCurrency = favorites[0];
+
     let colCount = parseInt(localStorage.getItem('col_v4')) || 3;
     let currentInput = "100";
     let rates = {};
 
+    const cached = JSON.parse(localStorage.getItem('rates_cache_v4') || 'null');
+    if (cached && cached.rates) {
+        rates = cached.rates;
+    }
+
+    function setStatus(text) {
+        const el = document.getElementById('rateStatus');
+        if (el) el.innerText = text;
+    }
+
+    function formatInputDisplay(str) {
+        const parts = str.split('.');
+        const intFormatted = (Number(parts[0]) || 0).toLocaleString('en-US');
+        return parts.length > 1 ? `${intFormatted}.${parts[1]}` : intFormatted;
+    }
+
     async function fetchRates() {
-        try {
-            const res = await fetch(`https://api.frankfurter.app/latest?from=${baseCurrency}`);
-            const data = await res.json();
-            rates = data.rates;
-            rates[baseCurrency] = 1;
-            render();
-        } catch (e) {}
+        setStatus("מעדכן...");
+        for (const url of API_ENDPOINTS) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) continue;
+                const data = await res.json();
+                if (data && data.rates) {
+                    rates = { ...data.rates, USD: 1 };
+                    const updatedAt = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+                    localStorage.setItem('rates_cache_v4', JSON.stringify({ rates, updatedAt }));
+                    setStatus(`עודכן ${updatedAt}`);
+                    updateUI();
+                    return;
+                }
+            } catch (e) {
+                // ממשיך למקור הגיבוי הבא
+            }
+        }
+
+        if (Object.keys(rates).length > 0 && cached && cached.updatedAt) {
+            setStatus(`אופליין (${cached.updatedAt})`);
+        } else {
+            setStatus("אין חיבור · הקש לרענון");
+        }
+        updateUI();
     }
 
     function press(key) {
         if (key === 'AC') currentInput = "0";
         else if (key === 'DEL') currentInput = currentInput.slice(0, -1) || "0";
-        else {
-            if (currentInput === "0" && key !== '.') currentInput = key;
+        else if (key === '.') {
+            if (!currentInput.includes('.') && currentInput.length < 9) currentInput += '.';
+        } else {
+            if (currentInput === "0") currentInput = key;
             else if (currentInput.length < 9) currentInput += key;
         }
         updateUI();
@@ -196,6 +258,7 @@
         grid.innerHTML = '';
         document.documentElement.style.setProperty('--cols', colCount);
         favorites.forEach(code => {
+            if (!currencyData[code]) return;
             grid.innerHTML += `
                 <div id="card-${code}" class="liquid-card ${code === baseCurrency ? 'active' : ''}" onclick="setBase('${code}')">
                     <div class="flag">${currencyData[code].flag}</div>
@@ -209,11 +272,22 @@
 
     function updateUI() {
         const num = parseFloat(currentInput) || 0;
+        const baseRate = rates[baseCurrency];
+
         favorites.forEach(code => {
             const el = document.getElementById(`val-${code}`);
-            if (el) {
-                const v = code === baseCurrency ? num : (rates[code] ? (num * rates[code]).toFixed(2) : '...');
-                el.innerText = currencyData[code].symbol + v;
+            if (!el || !currencyData[code]) return;
+
+            if (code === baseCurrency) {
+                el.innerText = currencyData[code].symbol + formatInputDisplay(currentInput);
+            } else if (baseRate && rates[code]) {
+                const converted = (num / baseRate) * rates[code];
+                el.innerText = currencyData[code].symbol + converted.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            } else {
+                el.innerText = '...';
             }
         });
     }
@@ -221,12 +295,13 @@
     function setBase(code) {
         baseCurrency = code;
         localStorage.setItem('base_v4', code);
-        fetchRates();
+        render();
+        if (Object.keys(rates).length === 0) fetchRates();
     }
 
     function toggleModal(s) {
         document.getElementById('settingsModal').style.display = s ? 'flex' : 'none';
-        if(s) renderModal();
+        if (s) renderModal();
     }
 
     function setCols(n) {
@@ -244,25 +319,28 @@
             list.innerHTML += `
                 <div class="currency-item">
                     <span>${currencyData[code].flag} ${code}</span>
-                    <button onclick="toggleFav('${code}')" style="background:none; border:none; color:${isFav?'#ff3b30':'#4cd964'}; font-size:18px">
+                    <button onclick="toggleFav('${code}')" style="background:none; border:none; color:${isFav ? '#ff3b30' : '#4cd964'}; font-size:18px; cursor:pointer">
                         ${isFav ? '✕' : '+'}
                     </button>
                 </div>
             `;
         });
-        [2,3,4].forEach(n => document.getElementById('col'+n).className = n === colCount ? 'col-btn active' : 'col-btn');
+        [2, 3, 4].forEach(n => document.getElementById('col' + n).className = n === colCount ? 'col-btn active' : 'col-btn');
     }
 
     function toggleFav(code) {
         if (favorites.includes(code)) {
-            if(favorites.length > 1) favorites = favorites.filter(c => c !== code);
-            if(baseCurrency === code) baseCurrency = favorites[0];
-        } else favorites.push(code);
+            if (favorites.length > 1) favorites = favorites.filter(c => c !== code);
+            if (baseCurrency === code) baseCurrency = favorites[0];
+        } else {
+            favorites.push(code);
+        }
         localStorage.setItem('fav_v4', JSON.stringify(favorites));
         renderModal();
-        fetchRates();
+        render();
     }
 
+    render();
     fetchRates();
 </script>
 </body>
