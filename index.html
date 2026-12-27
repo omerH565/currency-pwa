@@ -64,7 +64,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* תאורת אווירה ממוקדת מתחת לסרגל העליון כדי שהסטטוס-בר יישאר חד לחלוטין */
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -127,14 +126,13 @@
             gap: 7px;
             font-size: 12px;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.78);
+            color: rgba(255, 255, 255, 0.82);
             cursor: pointer;
             user-select: none;
             padding: 7px 12px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.11);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             touch-action: manipulation;
             transition: background 0.15s ease, transform 0.12s ease;
         }
@@ -149,18 +147,15 @@
             height: 7px;
             border-radius: 50%;
             background: #30d158;
-            box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
             flex-shrink: 0;
         }
 
         .status-dot.offline {
             background: #ff9f0a;
-            box-shadow: 0 0 8px rgba(255, 159, 10, 0.75);
         }
 
         .status-dot.loading {
             background: #7c6eff;
-            box-shadow: 0 0 8px rgba(124, 110, 255, 0.85);
             animation: pulseDot 1s ease-in-out infinite;
         }
 
@@ -170,12 +165,11 @@
         }
 
         .settings-btn {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: var(--glass-specular);
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             color: white;
             display: flex;
             align-items: center;
@@ -197,7 +191,7 @@
             gap: 10px;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            padding: 8px 14px 14px;
+            padding: 8px 14px 12px;
             flex-grow: 1;
             align-content: start;
             scrollbar-width: none;
@@ -289,30 +283,21 @@
         .favorites-grid.cols-2 .liquid-card { border-radius: 26px; aspect-ratio: 1.25 / 1; }
         .favorites-grid.cols-2 .liquid-card .flag { font-size: 32px; }
 
-        /* אזור המקלדת והמחשבון - צמוד לקצה התחתון בלי שום רווח */
+        /* אזור המקלדת והמחשבון (ברירת מחדל לדפדפן) */
         .keypad-dock {
             position: relative;
             flex-shrink: 0;
             width: 100%;
-            background: rgba(15, 15, 30, 0.82);
-            backdrop-filter: blur(32px) saturate(160%);
-            -webkit-backdrop-filter: blur(32px) saturate(160%);
-            border-top: 1px solid rgba(255, 255, 255, 0.11);
+            margin-left: auto;
+            margin-right: auto;
+            background: rgba(15, 15, 30, 0.84);
+            backdrop-filter: blur(30px) saturate(155%);
+            -webkit-backdrop-filter: blur(30px) saturate(155%);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 28px 28px 0 0;
             padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -10px 35px rgba(0, 0, 0, 0.35);
-        }
-
-        /* מכסה כל שוליים תחתונים ב-iOS PWA למניעת פס שונה */
-        .keypad-dock::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            top: 100%;
-            height: 120px;
-            background: rgba(15, 15, 30, 0.98);
-            pointer-events: none;
+            transition: width 0.2s ease, margin 0.2s ease;
         }
 
         .expr-bar {
@@ -320,9 +305,9 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            height: 22px;
-            padding: 0 8px 4px;
-            font-size: 13.5px;
+            height: 20px;
+            padding: 0 8px 3px;
+            font-size: 13px;
             font-weight: 500;
             color: rgba(255, 255, 255, 0.62);
             font-variant-numeric: tabular-nums;
@@ -336,17 +321,17 @@
             direction: ltr;
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 9px;
+            gap: 8px;
             width: 100%;
         }
 
         .key {
-            height: clamp(46px, 6.2vh, 56px);
+            height: clamp(46px, 5.9vh, 54px);
             border-radius: 999px;
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.055) 100%);
             border: 1px solid rgba(255, 255, 255, 0.13);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.22);
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 500;
             color: #ffffff;
             display: flex;
@@ -366,7 +351,7 @@
         .key-util {
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.13) 100%);
             border-color: rgba(255, 255, 255, 0.18);
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 600;
         }
 
@@ -374,7 +359,7 @@
             background: linear-gradient(160deg, rgba(132, 118, 255, 0.92) 0%, rgba(91, 77, 245, 0.92) 100%);
             border: 1px solid rgba(255, 255, 255, 0.26);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 16px rgba(91, 77, 245, 0.38);
-            font-size: 24px;
+            font-size: 23px;
             font-weight: 500;
         }
 
@@ -391,8 +376,110 @@
         .key-zero {
             grid-column: span 2;
             justify-content: flex-start;
-            padding-left: 26px;
+            padding-left: 24px;
         }
+
+        /* מצבי גודל ורוחב למחשבון */
+        .keypad-dock.size-compact .expr-bar { height: 16px; font-size: 12px; }
+        .keypad-dock.size-compact .keypad { gap: 6px; }
+        .keypad-dock.size-compact .key { height: 40px; font-size: 18px; }
+        .keypad-dock.size-compact .key-util { font-size: 15px; }
+        .keypad-dock.size-compact .key-op { font-size: 20px; }
+
+        .keypad-dock.size-tall .expr-bar { height: 24px; font-size: 14px; }
+        .keypad-dock.size-tall .keypad { gap: 10px; }
+        .keypad-dock.size-tall .key { height: clamp(54px, 6.8vh, 64px); font-size: 24px; }
+        .keypad-dock.size-tall .key-util { font-size: 19px; }
+        .keypad-dock.size-tall .key-op { font-size: 26px; }
+
+        .keypad-dock.width-narrow { width: 82%; margin-left: auto; margin-right: auto; border-radius: 28px; }
+        .keypad-dock.width-right { width: 82%; margin-left: auto; margin-right: 10px; border-radius: 28px; }
+        .keypad-dock.width-left { width: 82%; margin-left: 10px; margin-right: auto; border-radius: 28px; }
+
+        /* =========================================================
+           תיקוני UI ייעודיים למצב אפליקציה מותקנת במסך הבית בלבד
+           ========================================================= */
+        @media (display-mode: standalone) {
+            html, body {
+                height: 100vh;
+                height: 100lvh;
+            }
+            body {
+                bottom: auto;
+            }
+            .container {
+                padding-top: max(10px, calc(env(safe-area-inset-top) - 16px));
+            }
+            .top-bar {
+                padding: 4px 16px 6px;
+                background: var(--bg-base);
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                position: relative;
+                z-index: 5;
+            }
+            .ambient-bg::before {
+                top: 32%;
+                opacity: 0.34;
+            }
+            .ambient-bg::after {
+                top: 46%;
+                opacity: 0.2;
+            }
+            .keypad-dock {
+                width: calc(100% - 16px);
+                margin-top: 2px;
+                margin-bottom: max(12px, calc(env(safe-area-inset-bottom) - 16px));
+                border-radius: 28px;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                padding: 6px 10px 10px;
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 32px rgba(0, 0, 0, 0.48);
+            }
+            .keypad-dock.width-narrow { width: 82%; margin-left: auto; margin-right: auto; }
+            .keypad-dock.width-right { width: 82%; margin-left: auto; margin-right: 8px; }
+            .keypad-dock.width-left { width: 82%; margin-left: 8px; margin-right: auto; }
+        }
+
+        /* Fallback זהה לאייפון דרך navigator.standalone */
+        html.is-standalone,
+        html.is-standalone body {
+            height: 100vh;
+            height: 100lvh;
+        }
+        html.is-standalone body {
+            bottom: auto;
+        }
+        html.is-standalone .container {
+            padding-top: max(10px, calc(env(safe-area-inset-top) - 16px));
+        }
+        html.is-standalone .top-bar {
+            padding: 4px 16px 6px;
+            background: var(--bg-base);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            position: relative;
+            z-index: 5;
+        }
+        html.is-standalone .ambient-bg::before {
+            top: 32%;
+            opacity: 0.34;
+        }
+        html.is-standalone .ambient-bg::after {
+            top: 46%;
+            opacity: 0.2;
+        }
+        html.is-standalone .keypad-dock {
+            width: calc(100% - 16px);
+            margin-top: 2px;
+            margin-bottom: max(12px, calc(env(safe-area-inset-bottom) - 16px));
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 6px 10px 10px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 32px rgba(0, 0, 0, 0.48);
+        }
+        html.is-standalone .keypad-dock.width-narrow { width: 82%; margin-left: auto; margin-right: auto; }
+        html.is-standalone .keypad-dock.width-right { width: 82%; margin-left: auto; margin-right: 8px; }
+        html.is-standalone .keypad-dock.width-left { width: 82%; margin-left: 8px; margin-right: auto; }
 
         /* Toast */
         .toast {
@@ -400,10 +487,8 @@
             top: calc(16px + env(safe-area-inset-top));
             left: 50%;
             transform: translateX(-50%) translateY(-16px);
-            background: rgba(25, 25, 48, 0.92);
+            background: rgba(25, 25, 48, 0.94);
             border: 1px solid rgba(255, 255, 255, 0.18);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
             color: #fff;
             padding: 8px 16px;
             border-radius: 999px;
@@ -424,9 +509,9 @@
         #settingsModal {
             position: fixed;
             inset: 0;
-            background: rgba(9, 9, 21, 0.94);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
+            background: rgba(9, 9, 21, 0.96);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             z-index: 100;
             display: none;
             padding: calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
@@ -480,9 +565,16 @@
             margin-bottom: 10px;
         }
 
+        .sub-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: block;
+            margin: 12px 0 6px;
+        }
+
         .col-switcher {
             display: flex;
-            gap: 8px;
+            gap: 6px;
             background: rgba(0, 0, 0, 0.28);
             padding: 4px;
             border-radius: 14px;
@@ -490,13 +582,13 @@
 
         .col-btn {
             flex: 1;
-            padding: 9px;
+            padding: 8px 6px;
             background: transparent;
             border: none;
             border-radius: 10px;
             color: rgba(255, 255, 255, 0.72);
             text-align: center;
-            font-size: 15px;
+            font-size: 13.5px;
             font-weight: 600;
             cursor: pointer;
             touch-action: manipulation;
@@ -634,7 +726,7 @@
 
     <div class="favorites-grid" id="grid"></div>
 
-    <div class="keypad-dock">
+    <div class="keypad-dock" id="keypadDock">
         <div class="expr-bar" id="exprBar"></div>
         <div class="keypad">
             <div class="key key-util" onclick="press('DEL')" aria-label="מחק">
@@ -677,11 +769,26 @@
     </div>
     <div class="modal-content">
         <div class="setting-section">
-            <label class="section-label">כמות עמודות</label>
+            <label class="section-label">תצוגה וכרטיסיות</label>
             <div class="col-switcher">
-                <button class="col-btn" id="col2" onclick="setCols(2)">2</button>
-                <button class="col-btn" id="col3" onclick="setCols(3)">3</button>
-                <button class="col-btn" id="col4" onclick="setCols(4)">4</button>
+                <button class="col-btn" id="col2" onclick="setCols(2)">2 עמודות</button>
+                <button class="col-btn" id="col3" onclick="setCols(3)">3 עמודות</button>
+                <button class="col-btn" id="col4" onclick="setCols(4)">4 עמודות</button>
+            </div>
+
+            <span class="sub-label">גובה המחשבון</span>
+            <div class="col-switcher">
+                <button class="col-btn" id="size-compact" onclick="setCalcSize('compact')">מכווץ</button>
+                <button class="col-btn" id="size-normal" onclick="setCalcSize('normal')">רגיל</button>
+                <button class="col-btn" id="size-tall" onclick="setCalcSize('tall')">גבוה</button>
+            </div>
+
+            <span class="sub-label">רוחב המחשבון (מצב יד אחת)</span>
+            <div class="col-switcher">
+                <button class="col-btn" id="width-full" onclick="setCalcWidth('full')">מלא</button>
+                <button class="col-btn" id="width-narrow" onclick="setCalcWidth('narrow')">צר</button>
+                <button class="col-btn" id="width-right" onclick="setCalcWidth('right')">ימין</button>
+                <button class="col-btn" id="width-left" onclick="setCalcWidth('left')">שמאל</button>
             </div>
         </div>
 
@@ -699,6 +806,13 @@
 </div>
 
 <script>
+    function applyStandaloneMode() {
+        const isStandalone = window.navigator.standalone === true
+            || window.matchMedia('(display-mode: standalone)').matches;
+        document.documentElement.classList.toggle('is-standalone', isStandalone);
+    }
+    applyStandaloneMode();
+
     const currencyData = {
         "ILS": { flag: "🇮🇱", symbol: "₪", he: "שקל חדש", en: "Israeli Shekel" },
         "USD": { flag: "🇺🇸", symbol: "$", he: "דולר אמריקאי", en: "US Dollar" },
@@ -790,6 +904,9 @@
     if (!favorites.includes(baseCurrency)) baseCurrency = favorites[0];
 
     let colCount = parseInt(localStorage.getItem('col_v4')) || 3;
+    let calcSize = localStorage.getItem('calc_size_v5') || 'normal';
+    let calcWidth = localStorage.getItem('calc_width_v5') || 'full';
+
     let tokens = ["100"];
     let currentInput = "100";
     let justEvaluated = false;
@@ -799,6 +916,27 @@
     const cached = JSON.parse(localStorage.getItem('rates_cache_v4') || 'null');
     if (cached && cached.rates) {
         rates = cached.rates;
+    }
+
+    function applyCalcLayout() {
+        const dock = document.getElementById('keypadDock');
+        if (!dock) return;
+        dock.classList.remove('size-compact', 'size-normal', 'size-tall', 'width-full', 'width-narrow', 'width-right', 'width-left');
+        dock.classList.add(`size-${calcSize}`, `width-${calcWidth}`);
+    }
+
+    function setCalcSize(size) {
+        calcSize = size;
+        localStorage.setItem('calc_size_v5', size);
+        applyCalcLayout();
+        renderModal();
+    }
+
+    function setCalcWidth(width) {
+        calcWidth = width;
+        localStorage.setItem('calc_width_v5', width);
+        applyCalcLayout();
+        renderModal();
     }
 
     function showToast(msg) {
@@ -848,7 +986,6 @@
             return { val, isPercent };
         });
 
-        // שלב 1: כפל וחילוק
         const pass1 = [items[0]];
         for (let i = 1; i < items.length; i += 2) {
             const op = items[i];
@@ -865,7 +1002,6 @@
             }
         }
 
-        // שלב 2: חיבור וחיסור (כולל אחוזים יחסיים כמו במחשבון אייפון: 100 + 15% = 115)
         let acc = pass1[0].isPercent ? pass1[0].val / 100 : pass1[0].val;
         for (let i = 1; i < pass1.length; i += 2) {
             const op = pass1[i];
@@ -885,7 +1021,6 @@
         const bar = document.getElementById('exprBar');
         if (!bar) return;
 
-        // הדגשת כפתור הפעולה הפעיל
         ['+', '-', '*', '/'].forEach(op => {
             const btn = document.getElementById(`op-${op}`);
             if (btn) btn.classList.toggle('op-active', tokens[tokens.length - 1] === op);
@@ -986,7 +1121,6 @@
                 }
             }
         } else {
-            // ספרות 0-9
             if (justEvaluated) {
                 tokens = [key];
                 justEvaluated = false;
@@ -1155,7 +1289,6 @@
                             dragIdx = targetIdx;
                             localStorage.setItem('fav_v4', JSON.stringify(favorites));
                             render();
-                            // עדכון DOM מיידי בלי לאבד את הגרירה
                             const children = [...container.children];
                             if (targetIdx < children.indexOf(dragEl)) {
                                 container.insertBefore(dragEl, children[targetIdx]);
@@ -1187,7 +1320,16 @@
             if (btn) btn.className = n === colCount ? 'col-btn active' : 'col-btn';
         });
 
-        // 1. רשימת המועדפים לסידור מחדש
+        ['compact', 'normal', 'tall'].forEach(s => {
+            const btn = document.getElementById('size-' + s);
+            if (btn) btn.className = s === calcSize ? 'col-btn active' : 'col-btn';
+        });
+
+        ['full', 'narrow', 'right', 'left'].forEach(w => {
+            const btn = document.getElementById('width-' + w);
+            if (btn) btn.className = w === calcWidth ? 'col-btn active' : 'col-btn';
+        });
+
         const favList = document.getElementById('favOrderList');
         favList.innerHTML = favorites.map((code, idx) => {
             const meta = getCurrencyMeta(code);
@@ -1211,7 +1353,6 @@
         }).join('');
         attachDragHandlers(favList);
 
-        // 2. רשימת כל המטבעות + חיפוש בעברית ואנגלית
         const query = (document.getElementById('currencySearch')?.value || '').trim().toLowerCase();
         const allCodes = Array.from(new Set([
             ...Object.keys(currencyData),
@@ -1262,7 +1403,6 @@
         render();
     }
 
-    // יצירת אייקון PNG חד ל-iOS Home Screen
     function generateAppleTouchIcon() {
         try {
             const c = document.createElement('canvas');
@@ -1304,13 +1444,13 @@
         } catch (e) {}
     }
 
-    // רישום Service Worker לעבודה מלאה במצב טיסה
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
     }
 
+    applyCalcLayout();
     generateAppleTouchIcon();
     render();
     fetchRates();
