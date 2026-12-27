@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Currency Liquid</title>
+
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#090915">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Currency">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" id="appleTouchIcon" href="./icon.svg">
+
+    <style>
+        :root {
+            --bg-base: #090915;
+            --glass: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 100%);
+            --glass-active: linear-gradient(155deg, rgba(124, 110, 255, 0.34) 0%, rgba(255, 255, 255, 0.13) 100%);
+            --glass-border: rgba(255, 255, 255, 0.13);
+            --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            --text: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.58);
+            --accent: #7c6eff;
+            --accent-deep: #5b4df5;
+            --cols: 3;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background-color: var(--bg-base);
+            color-scheme: dark;
+            overscroll-behavior: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+            background-color: var(--bg-base);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            color: var(--text);
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* תאורת אווירה ממוקדת מתחת לסרגל העליון כדי שהסטטוס-בר יישאר חד לחלוטין */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-bg::before,
+        .ambient-bg::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(85px);
+            opacity: 0.42;
+            will-change: transform;
+        }
+
+        .ambient-bg::before {
+            width: 300px;
+            height: 300px;
+            top: 18%;
+            right: -90px;
+            background: radial-gradient(circle, #5b4df5 0%, transparent 70%);
+        }
+
+        .ambient-bg::after {
+            width: 280px;
+            height: 280px;
+            top: 34%;
+            left: -95px;
+            background: radial-gradient(circle, #0ea5e9 0%, transparent 72%);
+            opacity: 0.24;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            padding-top: env(safe-area-inset-top);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* סרגל עליון */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px 6px;
+            flex-shrink: 0;
+        }
+
+        .rate-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.78);
+            cursor: pointer;
+            user-select: none;
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            touch-action: manipulation;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+
+        .rate-status:active {
+            transform: scale(0.96);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #30d158;
+            box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
+            flex-shrink: 0;
+        }
+
+        .status-dot.offline {
+            background: #ff9f0a;
+            box-shadow: 0 0 8px rgba(255, 159, 10, 0.75);
+        }
+
+        .status-dot.loading {
+            background: #7c6eff;
+            box-shadow: 0 0 8px rgba(124, 110, 255, 0.85);
+            animation: pulseDot 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.75); }
+        }
+
+        .settings-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: var(--glass-specular);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.12s ease, background 0.15s ease;
+        }
+
+        .settings-btn:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        /* גריד מטבעות */
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--cols), 1fr);
+            gap: 10px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 8px 14px 14px;
+            flex-grow: 1;
+            align-content: start;
+            scrollbar-width: none;
+        }
+
+        .favorites-grid::-webkit-scrollbar { display: none; }
+
+        .liquid-card {
+            background: var(--glass);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-specular), 0 8px 24px rgba(0, 0, 0, 0.24);
+            border-radius: 24px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            text-align: center;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            min-width: 0;
+            position: relative;
+            user-select: none;
+        }
+
+        .liquid-card:active {
+            transform: scale(0.96);
+        }
+
+        .liquid-card.active {
+            background: var(--glass-active);
+            border: 1.5px solid rgba(255, 255, 255, 0.78);
+            transform: scale(1.025);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 28px rgba(91, 77, 245, 0.34);
+        }
+
+        .liquid-card .flag {
+            font-size: 27px;
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+
+        .liquid-card .code {
+            font-weight: 600;
+            font-size: 11.5px;
+            letter-spacing: 0.6px;
+            color: rgba(255, 255, 255, 0.72);
+            text-transform: uppercase;
+        }
+
+        .liquid-card .val {
+            font-size: 17px;
+            font-weight: 700;
+            margin-top: 5px;
+            max-width: 100%;
+            font-variant-numeric: tabular-nums;
+            direction: ltr;
+            white-space: nowrap;
+            line-height: 1.15;
+        }
+
+        .liquid-card .unit-rate {
+            font-size: 9.5px;
+            color: rgba(255, 255, 255, 0.46);
+            margin-top: 4px;
+            direction: ltr;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .liquid-card.active .unit-rate {
+            color: rgba(255, 255, 255, 0.75);
+            direction: rtl;
+        }
+
+        .favorites-grid.cols-4 { gap: 8px; }
+        .favorites-grid.cols-4 .liquid-card { border-radius: 18px; padding: 6px 4px; }
+        .favorites-grid.cols-4 .liquid-card .flag { font-size: 20px; margin-bottom: 2px; }
+        .favorites-grid.cols-4 .liquid-card .code { font-size: 10px; }
+        .favorites-grid.cols-4 .liquid-card .unit-rate { display: none; }
+
+        .favorites-grid.cols-2 .liquid-card { border-radius: 26px; aspect-ratio: 1.25 / 1; }
+        .favorites-grid.cols-2 .liquid-card .flag { font-size: 32px; }
+
+        /* אזור המקלדת והמחשבון - צמוד לקצה התחתון בלי שום רווח */
+        .keypad-dock {
+            position: relative;
+            flex-shrink: 0;
+            width: 100%;
+            background: rgba(15, 15, 30, 0.82);
+            backdrop-filter: blur(32px) saturate(160%);
+            -webkit-backdrop-filter: blur(32px) saturate(160%);
+            border-top: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 28px 28px 0 0;
+            padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 -10px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        /* מכסה כל שוליים תחתונים ב-iOS PWA למניעת פס שונה */
+        .keypad-dock::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 100%;
+            height: 120px;
+            background: rgba(15, 15, 30, 0.98);
+            pointer-events: none;
+        }
+
+        .expr-bar {
+            direction: ltr;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            height: 22px;
+            padding: 0 8px 4px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.62);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            letter-spacing: 0.3px;
+        }
+
+        .keypad {
+            direction: ltr;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+            width: 100%;
+        }
+
+        .key {
+            height: clamp(46px, 6.2vh, 56px);
+            border-radius: 999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.055) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.13);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.22);
+            font-size: 22px;
+            font-weight: 500;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .key:active {
+            transform: scale(0.93);
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .key-util {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.13) 100%);
+            border-color: rgba(255, 255, 255, 0.18);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .key-op {
+            background: linear-gradient(160deg, rgba(132, 118, 255, 0.92) 0%, rgba(91, 77, 245, 0.92) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 16px rgba(91, 77, 245, 0.38);
+            font-size: 24px;
+            font-weight: 500;
+        }
+
+        .key-op:active {
+            background: linear-gradient(160deg, #9d92ff 0%, #7365ff 100%);
+        }
+
+        .key-op.op-active {
+            background: #ffffff;
+            color: var(--accent-deep);
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+        }
+
+        .key-zero {
+            grid-column: span 2;
+            justify-content: flex-start;
+            padding-left: 26px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: calc(16px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            background: rgba(25, 25, 48, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 500;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* מודאל הגדרות */
+        #settingsModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 21, 0.94);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            z-index: 100;
+            display: none;
+            padding: calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-shrink: 0;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: white;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .modal-content {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            flex-grow: 1;
+            padding-bottom: 20px;
+        }
+
+        .setting-section {
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.055);
+            padding: 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .col-switcher {
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.28);
+            padding: 4px;
+            border-radius: 14px;
+        }
+
+        .col-btn {
+            flex: 1;
+            padding: 9px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.72);
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .col-btn.active {
+            background: var(--accent-deep);
+            color: white;
+            box-shadow: 0 2px 10px rgba(91, 77, 245, 0.45);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.32);
+            color: white;
+            font-size: 15px;
+            font-family: inherit;
+            margin-bottom: 10px;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.42);
+        }
+
+        .currency-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            user-select: none;
+        }
+
+        .currency-item:last-child { border-bottom: none; }
+
+        .currency-item.dragging {
+            background: rgba(124, 110, 255, 0.22);
+            border-radius: 12px;
+            padding-inline: 8px;
+        }
+
+        .currency-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .currency-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .currency-code-line {
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+
+        .currency-name-line {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .icon-action {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.07);
+            color: white;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .icon-action:disabled {
+            opacity: 0.28;
+            pointer-events: none;
+        }
+
+        .icon-action.add { color: #30d158; border-color: rgba(48, 209, 88, 0.35); background: rgba(48, 209, 88, 0.12); font-size: 18px; }
+        .icon-action.remove { color: #ff453a; border-color: rgba(255, 69, 58, 0.32); background: rgba(255, 69, 58, 0.1); }
+
+        .drag-handle {
+            width: 28px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.45);
+            cursor: grab;
+            touch-action: none;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+<div class="toast" id="toast"></div>
+
+<div class="container">
+    <div class="top-bar">
+        <div class="rate-status" id="rateStatus" onclick="fetchRates()">
+            <span class="status-dot loading" id="statusDot"></span>
+            <span id="statusText">מעדכן...</span>
+        </div>
+        <button class="settings-btn" onclick="toggleModal(true)" aria-label="הגדרות">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+        </button>
+    </div>
+
+    <div class="favorites-grid" id="grid"></div>
+
+    <div class="keypad-dock">
+        <div class="expr-bar" id="exprBar"></div>
+        <div class="keypad">
+            <div class="key key-util" onclick="press('DEL')" aria-label="מחק">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                    <line x1="18" y1="9" x2="12" y2="15"></line>
+                    <line x1="12" y1="9" x2="18" y2="15"></line>
+                </svg>
+            </div>
+            <div class="key key-util" onclick="press('AC')">AC</div>
+            <div class="key key-util" onclick="press('%')">%</div>
+            <div class="key key-op" id="op-/" onclick="press('/')">÷</div>
+
+            <div class="key" onclick="press('7')">7</div>
+            <div class="key" onclick="press('8')">8</div>
+            <div class="key" onclick="press('9')">9</div>
+            <div class="key key-op" id="op-*" onclick="press('*')">×</div>
+
+            <div class="key" onclick="press('4')">4</div>
+            <div class="key" onclick="press('5')">5</div>
+            <div class="key" onclick="press('6')">6</div>
+            <div class="key key-op" id="op--" onclick="press('-')">−</div>
+
+            <div class="key" onclick="press('1')">1</div>
+            <div class="key" onclick="press('2')">2</div>
+            <div class="key" onclick="press('3')">3</div>
+            <div class="key key-op" id="op-+" onclick="press('+')">+</div>
+
+            <div class="key key-zero" onclick="press('0')">0</div>
+            <div class="key" onclick="press('.')">.</div>
+            <div class="key key-op" onclick="press('=')">=</div>
+        </div>
+    </div>
+</div>
+
+<div id="settingsModal">
+    <div class="modal-header">
+        <h2 style="margin:0; font-size:20px; font-weight:700;">הגדרות ומטבעות</h2>
+        <button class="modal-close" onclick="toggleModal(false)" aria-label="סגור">✕</button>
+    </div>
+    <div class="modal-content">
+        <div class="setting-section">
+            <label class="section-label">כמות עמודות</label>
+            <div class="col-switcher">
+                <button class="col-btn" id="col2" onclick="setCols(2)">2</button>
+                <button class="col-btn" id="col3" onclick="setCols(3)">3</button>
+                <button class="col-btn" id="col4" onclick="setCols(4)">4</button>
+            </div>
+        </div>
+
+        <div class="setting-section">
+            <label class="section-label">המטבעות שלי (גרור ב-≡ או הזז לסידור מחדש)</label>
+            <div id="favOrderList"></div>
+        </div>
+
+        <div class="setting-section">
+            <label class="section-label">הוספת מטבעות</label>
+            <input type="search" id="currencySearch" class="search-input" placeholder="חפש בעברית או אנגלית (דולר, פזו, AED, זלוטי...)" oninput="renderModal()">
+            <div id="modalCurrencyList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const currencyData = {
+        "ILS": { flag: "🇮🇱", symbol: "₪", he: "שקל חדש", en: "Israeli Shekel" },
+        "USD": { flag: "🇺🇸", symbol: "$", he: "דולר אמריקאי", en: "US Dollar" },
+        "EUR": { flag: "🇪🇺", symbol: "€", he: "אירו", en: "Euro" },
+        "GBP": { flag: "🇬🇧", symbol: "£", he: "לירה שטרלינג", en: "British Pound" },
+        "JPY": { flag: "🇯🇵", symbol: "¥", he: "ין יפני", en: "Japanese Yen" },
+        "THB": { flag: "🇹🇭", symbol: "฿", he: "באט תאילנדי", en: "Thai Baht" },
+        "CZK": { flag: "🇨🇿", symbol: "Kč", he: "קורונה צ׳כית", en: "Czech Koruna" },
+        "CHF": { flag: "🇨🇭", symbol: "Fr", he: "פרנק שוויצרי", en: "Swiss Franc" },
+        "TRY": { flag: "🇹🇷", symbol: "₺", he: "לירה טורקית", en: "Turkish Lira" },
+        "CAD": { flag: "🇨🇦", symbol: "C$", he: "דולר קנדי", en: "Canadian Dollar" },
+        "AUD": { flag: "🇦🇺", symbol: "A$", he: "דולר אוסטרלי", en: "Australian Dollar" },
+        "HUF": { flag: "🇭🇺", symbol: "Ft", he: "פורינט הונגרי", en: "Hungarian Forint" },
+        "PLN": { flag: "🇵🇱", symbol: "zł", he: "זלוטי פולני", en: "Polish Zloty" },
+        "AED": { flag: "🇦🇪", symbol: "د.إ", he: "דירהם איחוד האמירויות", en: "UAE Dirham" },
+        "MXN": { flag: "🇲🇽", symbol: "MX$", he: "פזו מקסיקני", en: "Mexican Peso" },
+        "BRL": { flag: "🇧🇷", symbol: "R$", he: "ריאל ברזילאי", en: "Brazilian Real" },
+        "KRW": { flag: "🇰🇷", symbol: "₩", he: "וון דרום קוריאני", en: "South Korean Won" },
+        "SGD": { flag: "🇸🇬", symbol: "S$", he: "דולר סינגפורי", en: "Singapore Dollar" },
+        "HKD": { flag: "🇭🇰", symbol: "HK$", he: "דולר הונג קונגי", en: "Hong Kong Dollar" },
+        "NZD": { flag: "🇳🇿", symbol: "NZ$", he: "דולר ניו זילנדי", en: "New Zealand Dollar" },
+        "CNY": { flag: "🇨🇳", symbol: "¥", he: "יואן סיני", en: "Chinese Yuan" },
+        "TWD": { flag: "🇹🇼", symbol: "NT$", he: "דולר טאיוואני", en: "Taiwan Dollar" },
+        "INR": { flag: "🇮🇳", symbol: "₹", he: "רופי הודי", en: "Indian Rupee" },
+        "VND": { flag: "🇻🇳", symbol: "₫", he: "דונג וייטנאמי", en: "Vietnamese Dong" },
+        "IDR": { flag: "🇮🇩", symbol: "Rp", he: "רופיה אינדונזית", en: "Indonesian Rupiah" },
+        "PHP": { flag: "🇵🇭", symbol: "₱", he: "פזו פיליפיני", en: "Philippine Peso" },
+        "MYR": { flag: "🇲🇾", symbol: "RM", he: "רינגיט מלזי", en: "Malaysian Ringgit" },
+        "SEK": { flag: "🇸🇪", symbol: "kr", he: "כתר שוודי", en: "Swedish Krona" },
+        "NOK": { flag: "🇳🇴", symbol: "kr", he: "כתר נורווגי", en: "Norwegian Krone" },
+        "DKK": { flag: "🇩🇰", symbol: "kr", he: "כתר דני", en: "Danish Krone" },
+        "ISK": { flag: "🇮🇸", symbol: "kr", he: "קרונה איסלנדית", en: "Icelandic Krona" },
+        "RON": { flag: "🇷🇴", symbol: "lei", he: "לאו רומני", en: "Romanian Leu" },
+        "BGN": { flag: "🇧🇬", symbol: "лв", he: "לב בולגרי", en: "Bulgarian Lev" },
+        "RSD": { flag: "🇷🇸", symbol: "din", he: "דינר סרבי", en: "Serbian Dinar" },
+        "ALL": { flag: "🇦🇱", symbol: "L", he: "לק אלבני", en: "Albanian Lek" },
+        "GEL": { flag: "🇬🇪", symbol: "₾", he: "לארי גיאורגי", en: "Georgian Lari" },
+        "UAH": { flag: "🇺🇦", symbol: "₴", he: "הריבניה אוקראינית", en: "Ukrainian Hryvnia" },
+        "RUB": { flag: "🇷🇺", symbol: "₽", he: "רובל רוסי", en: "Russian Ruble" },
+        "SAR": { flag: "🇸🇦", symbol: "﷼", he: "ריאל סעודי", en: "Saudi Riyal" },
+        "QAR": { flag: "🇶🇦", symbol: "QR", he: "ריאל קטארי", en: "Qatari Riyal" },
+        "JOD": { flag: "🇯🇴", symbol: "JD", he: "דינר ירדני", en: "Jordanian Dinar" },
+        "EGP": { flag: "🇪🇬", symbol: "E£", he: "לירה מצרית", en: "Egyptian Pound" },
+        "MAD": { flag: "🇲🇦", symbol: "DH", he: "דירהם מרוקאי", en: "Moroccan Dirham" },
+        "ZAR": { flag: "🇿🇦", symbol: "R", he: "ראנד דרום אפריקאי", en: "South African Rand" },
+        "ARS": { flag: "🇦🇷", symbol: "AR$", he: "פזו ארגנטינאי", en: "Argentine Peso" },
+        "CLP": { flag: "🇨🇱", symbol: "CL$", he: "פזו צ׳יליאני", en: "Chilean Peso" },
+        "COP": { flag: "🇨🇴", symbol: "CO$", he: "פזו קולומביאני", en: "Colombian Peso" },
+        "PEN": { flag: "🇵🇪", symbol: "S/", he: "סול פרואני", en: "Peruvian Sol" },
+        "UYU": { flag: "🇺🇾", symbol: "$U", he: "פזו אורוגוואי", en: "Uruguayan Peso" },
+        "CRC": { flag: "🇨🇷", symbol: "₡", he: "קולון קוסטה ריקני", en: "Costa Rican Colon" },
+        "DOP": { flag: "🇩🇴", symbol: "RD$", he: "פזו דומיניקני", en: "Dominican Peso" },
+        "LKR": { flag: "🇱🇰", symbol: "Rs", he: "רופי סרי לנקי", en: "Sri Lankan Rupee" },
+        "NPR": { flag: "🇳🇵", symbol: "Rs", he: "רופי נפאלי", en: "Nepalese Rupee" },
+        "KES": { flag: "🇰🇪", symbol: "KSh", he: "שילינג קנייתי", en: "Kenyan Shilling" },
+        "KZT": { flag: "🇰🇿", symbol: "₸", he: "טנגה קזחי", en: "Kazakhstani Tenge" },
+        "AZN": { flag: "🇦🇿", symbol: "₼", he: "מנאט אזרבייג׳ני", en: "Azerbaijani Manat" },
+        "AMD": { flag: "🇦🇲", symbol: "֏", he: "דראם ארמני", en: "Armenian Dram" },
+        "BAM": { flag: "🇧🇦", symbol: "KM", he: "מארק בוסני", en: "Bosnia Mark" },
+        "MKD": { flag: "🇲🇰", symbol: "ден", he: "דינר מקדוני", en: "Macedonian Denar" },
+        "MDL": { flag: "🇲🇩", symbol: "L", he: "לאו מולדובי", en: "Moldovan Leu" },
+        "TND": { flag: "🇹🇳", symbol: "DT", he: "דינר תוניסאי", en: "Tunisian Dinar" },
+        "BHD": { flag: "🇧🇭", symbol: "BD", he: "דינר בחרייני", en: "Bahraini Dinar" },
+        "KWD": { flag: "🇰🇼", symbol: "KD", he: "דינר כוויתי", en: "Kuwaiti Dinar" },
+        "OMR": { flag: "🇴🇲", symbol: "OMR", he: "ריאל עומאני", en: "Omani Rial" },
+        "NGN": { flag: "🇳🇬", symbol: "₦", he: "נאירה ניגרית", en: "Nigerian Naira" }
+    };
+
+    const zeroDecimalCurrencies = new Set(["JPY", "HUF", "KRW", "VND", "IDR", "CLP", "ISK", "COP", "TWD"]);
+    const OPERATORS = new Set(["+", "-", "*", "/"]);
+    const OP_DISPLAY = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+
+    const API_ENDPOINTS = [
+        "https://open.er-api.com/v6/latest/USD",
+        "https://api.frankfurter.dev/v1/latest?base=USD"
+    ];
+
+    function getCurrencyMeta(code) {
+        return currencyData[code] || { flag: "🌐", symbol: code + " ", he: code, en: code };
+    }
+
+    const savedFavs = JSON.parse(localStorage.getItem('fav_v4') || 'null');
+    let favorites = Array.isArray(savedFavs) && savedFavs.length > 0
+        ? savedFavs.filter(c => typeof c === 'string')
+        : ["ILS", "USD", "EUR", "GBP", "JPY", "AUD"];
+    if (favorites.length === 0) favorites = ["ILS", "USD", "EUR", "GBP"];
+
+    let baseCurrency = localStorage.getItem('base_v4') || favorites[0];
+    if (!favorites.includes(baseCurrency)) baseCurrency = favorites[0];
+
+    let colCount = parseInt(localStorage.getItem('col_v4')) || 3;
+    let tokens = ["100"];
+    let currentInput = "100";
+    let justEvaluated = false;
+    let rates = {};
+    let toastTimer = null;
+
+    const cached = JSON.parse(localStorage.getItem('rates_cache_v4') || 'null');
+    if (cached && cached.rates) {
+        rates = cached.rates;
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.innerText = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function setStatus(text, state = 'live') {
+        const textEl = document.getElementById('statusText');
+        const dotEl = document.getElementById('statusDot');
+        if (textEl) textEl.innerText = text;
+        if (dotEl) {
+            dotEl.className = 'status-dot' + (state === 'offline' ? ' offline' : state === 'loading' ? ' loading' : '');
+        }
+    }
+
+    function formatInputDisplay(str) {
+        const isNeg = str.startsWith('-');
+        const clean = isNeg ? str.slice(1) : str;
+        const parts = clean.split('.');
+        const intVal = Number(parts[0] || 0);
+        const intFormatted = isFinite(intVal) ? intVal.toLocaleString('en-US') : '0';
+        const prefix = isNeg ? '−' : '';
+        return parts.length > 1 ? `${prefix}${intFormatted}.${parts[1]}` : `${prefix}${intFormatted}`;
+    }
+
+    function cleanFloat(n) {
+        if (!isFinite(n)) return null;
+        return Math.round(n * 1e8) / 1e8;
+    }
+
+    function evaluateTokens(tokList) {
+        const working = [...tokList];
+        while (working.length > 0 && OPERATORS.has(working[working.length - 1])) {
+            working.pop();
+        }
+        if (working.length === 0) return 0;
+
+        const items = working.map(t => {
+            if (OPERATORS.has(t)) return t;
+            const isPercent = t.endsWith('%');
+            const val = parseFloat(isPercent ? t.slice(0, -1) : t) || 0;
+            return { val, isPercent };
+        });
+
+        // שלב 1: כפל וחילוק
+        const pass1 = [items[0]];
+        for (let i = 1; i < items.length; i += 2) {
+            const op = items[i];
+            const right = items[i + 1];
+            if (op === '*' || op === '/') {
+                const left = pass1.pop();
+                const lVal = left.isPercent ? left.val / 100 : left.val;
+                const rVal = right.isPercent ? right.val / 100 : right.val;
+                if (op === '/' && rVal === 0) return null;
+                const res = op === '*' ? lVal * rVal : lVal / rVal;
+                pass1.push({ val: res, isPercent: false });
+            } else {
+                pass1.push(op, right);
+            }
+        }
+
+        // שלב 2: חיבור וחיסור (כולל אחוזים יחסיים כמו במחשבון אייפון: 100 + 15% = 115)
+        let acc = pass1[0].isPercent ? pass1[0].val / 100 : pass1[0].val;
+        for (let i = 1; i < pass1.length; i += 2) {
+            const op = pass1[i];
+            const right = pass1[i + 1];
+            const delta = right.isPercent ? acc * (right.val / 100) : right.val;
+            acc = op === '+' ? acc + delta : acc - delta;
+        }
+
+        return cleanFloat(acc);
+    }
+
+    function isExpressionActive() {
+        return tokens.length > 1 || (tokens.length === 1 && tokens[0].endsWith('%'));
+    }
+
+    function updateExpressionBar() {
+        const bar = document.getElementById('exprBar');
+        if (!bar) return;
+
+        // הדגשת כפתור הפעולה הפעיל
+        ['+', '-', '*', '/'].forEach(op => {
+            const btn = document.getElementById(`op-${op}`);
+            if (btn) btn.classList.toggle('op-active', tokens[tokens.length - 1] === op);
+        });
+
+        if (!isExpressionActive()) {
+            bar.innerText = '';
+            return;
+        }
+
+        bar.innerText = tokens.map(t => {
+            if (OPERATORS.has(t)) return ` ${OP_DISPLAY[t]} `;
+            if (t.endsWith('%')) return formatInputDisplay(t.slice(0, -1)) + '%';
+            return formatInputDisplay(t);
+        }).join('');
+    }
+
+    async function fetchRates() {
+        setStatus("מעדכן...", "loading");
+        for (const url of API_ENDPOINTS) {
+            try {
+                const res = await fetch(url);
+                if (!res.ok) continue;
+                const data = await res.json();
+                if (data && data.rates) {
+                    rates = { ...data.rates, USD: 1 };
+                    const updatedAt = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+                    localStorage.setItem('rates_cache_v4', JSON.stringify({ rates, updatedAt }));
+                    setStatus(`עודכן ${updatedAt}`, "live");
+                    updateUI();
+                    return;
+                }
+            } catch (e) {
+                // ממשיך למקור הגיבוי הבא
+            }
+        }
+
+        const latestCache = JSON.parse(localStorage.getItem('rates_cache_v4') || 'null');
+        if (Object.keys(rates).length > 0 && latestCache && latestCache.updatedAt) {
+            setStatus(`אופליין (${latestCache.updatedAt})`, "offline");
+        } else {
+            setStatus("אין חיבור · הקש לרענון", "offline");
+        }
+        updateUI();
+    }
+
+    function press(key) {
+        if (key === 'AC') {
+            tokens = ["0"];
+            justEvaluated = false;
+        } else if (key === 'DEL') {
+            justEvaluated = false;
+            const last = tokens[tokens.length - 1];
+            if (OPERATORS.has(last)) {
+                tokens.pop();
+            } else {
+                const sliced = last.slice(0, -1);
+                if (!sliced || sliced === '-') tokens.pop();
+                else tokens[tokens.length - 1] = sliced;
+            }
+            if (tokens.length === 0) tokens = ["0"];
+        } else if (key === '=') {
+            const val = evaluateTokens(tokens);
+            if (val === null) {
+                showToast("לא ניתן לחלק באפס");
+                tokens = ["0"];
+                justEvaluated = false;
+            } else {
+                tokens = [String(val)];
+                justEvaluated = true;
+            }
+        } else if (OPERATORS.has(key)) {
+            justEvaluated = false;
+            const last = tokens[tokens.length - 1];
+            if (OPERATORS.has(last)) {
+                tokens[tokens.length - 1] = key;
+            } else {
+                if (last.endsWith('.')) tokens[tokens.length - 1] = last.slice(0, -1) || "0";
+                tokens.push(key);
+            }
+        } else if (key === '%') {
+            justEvaluated = false;
+            const last = tokens[tokens.length - 1];
+            if (!OPERATORS.has(last) && !last.endsWith('%')) {
+                const clean = last.endsWith('.') ? last.slice(0, -1) : last;
+                tokens[tokens.length - 1] = (clean || "0") + '%';
+            }
+        } else if (key === '.') {
+            if (justEvaluated) {
+                tokens = ["0."];
+                justEvaluated = false;
+            } else {
+                const last = tokens[tokens.length - 1];
+                if (OPERATORS.has(last)) {
+                    tokens.push("0.");
+                } else if (!last.includes('.') && !last.endsWith('%') && last.length < 10) {
+                    tokens[tokens.length - 1] = last + '.';
+                }
+            }
+        } else {
+            // ספרות 0-9
+            if (justEvaluated) {
+                tokens = [key];
+                justEvaluated = false;
+            } else {
+                const last = tokens[tokens.length - 1];
+                if (OPERATORS.has(last)) {
+                    tokens.push(key);
+                } else if (last.endsWith('%')) {
+                    tokens.push('*', key);
+                } else if (last === "0") {
+                    tokens[tokens.length - 1] = key;
+                } else if (last.length < 10) {
+                    tokens[tokens.length - 1] = last + key;
+                }
+            }
+        }
+
+        currentInput = tokens.length === 1 ? tokens[0] : String(evaluateTokens(tokens) ?? 0);
+        updateUI();
+    }
+
+    function fitValueFont(el, text) {
+        const len = text.length;
+        if (colCount === 4) {
+            el.style.fontSize = len > 11 ? '10px' : len > 9 ? '11.5px' : len > 7 ? '12.5px' : '14px';
+        } else if (colCount === 2) {
+            el.style.fontSize = len > 12 ? '16px' : len > 9 ? '19px' : '22px';
+        } else {
+            el.style.fontSize = len > 12 ? '12px' : len > 10 ? '13.5px' : len > 8 ? '15.5px' : '17.5px';
+        }
+    }
+
+    function render() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        document.documentElement.style.setProperty('--cols', colCount);
+        grid.classList.toggle('cols-4', colCount === 4);
+        grid.classList.toggle('cols-2', colCount === 2);
+
+        favorites.forEach(code => {
+            const meta = getCurrencyMeta(code);
+            grid.innerHTML += `
+                <div id="card-${code}" class="liquid-card ${code === baseCurrency ? 'active' : ''}" onclick="setBase('${code}')">
+                    <div class="flag">${meta.flag}</div>
+                    <div class="code">${code}</div>
+                    <div class="val" id="val-${code}">---</div>
+                    <div class="unit-rate" id="unit-${code}"></div>
+                </div>
+            `;
+        });
+        updateUI();
+    }
+
+    function updateUI() {
+        updateExpressionBar();
+        const evaluated = evaluateTokens(tokens);
+        const num = evaluated === null ? 0 : evaluated;
+        const baseRate = rates[baseCurrency];
+        const exprActive = isExpressionActive();
+
+        favorites.forEach(code => {
+            const el = document.getElementById(`val-${code}`);
+            const unitEl = document.getElementById(`unit-${code}`);
+            if (!el) return;
+            const meta = getCurrencyMeta(code);
+
+            if (code === baseCurrency) {
+                let displayStr;
+                if (!exprActive) {
+                    displayStr = meta.symbol + formatInputDisplay(tokens[0]);
+                } else if (evaluated === null) {
+                    displayStr = 'שגיאה';
+                } else {
+                    const digits = Number.isInteger(num) ? 0 : 2;
+                    displayStr = meta.symbol + num.toLocaleString('en-US', {
+                        minimumFractionDigits: digits,
+                        maximumFractionDigits: 2
+                    });
+                }
+                el.innerText = displayStr;
+                fitValueFont(el, displayStr);
+                if (unitEl) unitEl.innerText = meta.he;
+            } else if (baseRate && rates[code]) {
+                const unitRatio = rates[code] / baseRate;
+                const converted = num * unitRatio;
+                const digits = zeroDecimalCurrencies.has(code) ? 0 : 2;
+                const formatted = meta.symbol + converted.toLocaleString('en-US', {
+                    minimumFractionDigits: digits,
+                    maximumFractionDigits: digits
+                });
+                el.innerText = formatted;
+                fitValueFont(el, formatted);
+                if (unitEl) {
+                    const ratioDigits = unitRatio >= 100 ? 0 : unitRatio >= 10 ? 2 : 3;
+                    unitEl.innerText = `1 ${baseCurrency} = ${unitRatio.toFixed(ratioDigits)}`;
+                }
+            } else {
+                el.innerText = '...';
+                if (unitEl) unitEl.innerText = '';
+            }
+        });
+    }
+
+    function setBase(code) {
+        if (isExpressionActive()) {
+            const val = evaluateTokens(tokens);
+            tokens = [String(val === null ? 0 : val)];
+            justEvaluated = false;
+        }
+        baseCurrency = code;
+        localStorage.setItem('base_v4', code);
+        render();
+        if (Object.keys(rates).length === 0) fetchRates();
+    }
+
+    function toggleModal(s) {
+        const modal = document.getElementById('settingsModal');
+        modal.style.display = s ? 'flex' : 'none';
+        if (s) {
+            const search = document.getElementById('currencySearch');
+            if (search) search.value = '';
+            renderModal();
+        }
+    }
+
+    function setCols(n) {
+        colCount = n;
+        localStorage.setItem('col_v4', n);
+        render();
+        renderModal();
+    }
+
+    function moveFav(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= favorites.length) return;
+        const [moved] = favorites.splice(index, 1);
+        favorites.splice(target, 0, moved);
+        localStorage.setItem('fav_v4', JSON.stringify(favorites));
+        renderModal();
+        render();
+    }
+
+    function attachDragHandlers(container) {
+        let dragIdx = null;
+        let dragEl = null;
+
+        container.querySelectorAll('.drag-handle').forEach(handle => {
+            handle.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                dragEl = handle.closest('.currency-item');
+                dragIdx = parseInt(dragEl.dataset.index, 10);
+                dragEl.classList.add('dragging');
+                handle.setPointerCapture(e.pointerId);
+            });
+
+            handle.addEventListener('pointermove', e => {
+                if (dragIdx === null || !dragEl) return;
+                const items = [...container.querySelectorAll('.currency-item')];
+                for (const item of items) {
+                    const rect = item.getBoundingClientRect();
+                    if (e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                        const targetIdx = parseInt(item.dataset.index, 10);
+                        if (targetIdx !== dragIdx) {
+                            const [moved] = favorites.splice(dragIdx, 1);
+                            favorites.splice(targetIdx, 0, moved);
+                            dragIdx = targetIdx;
+                            localStorage.setItem('fav_v4', JSON.stringify(favorites));
+                            render();
+                            // עדכון DOM מיידי בלי לאבד את הגרירה
+                            const children = [...container.children];
+                            if (targetIdx < children.indexOf(dragEl)) {
+                                container.insertBefore(dragEl, children[targetIdx]);
+                            } else {
+                                container.insertBefore(dragEl, children[targetIdx].nextSibling);
+                            }
+                            [...container.children].forEach((el, i) => el.dataset.index = i);
+                        }
+                        break;
+                    }
+                }
+            });
+
+            const endDrag = () => {
+                if (dragEl) dragEl.classList.remove('dragging');
+                dragIdx = null;
+                dragEl = null;
+                renderModal();
+            };
+
+            handle.addEventListener('pointerup', endDrag);
+            handle.addEventListener('pointercancel', endDrag);
+        });
+    }
+
+    function renderModal() {
+        [2, 3, 4].forEach(n => {
+            const btn = document.getElementById('col' + n);
+            if (btn) btn.className = n === colCount ? 'col-btn active' : 'col-btn';
+        });
+
+        // 1. רשימת המועדפים לסידור מחדש
+        const favList = document.getElementById('favOrderList');
+        favList.innerHTML = favorites.map((code, idx) => {
+            const meta = getCurrencyMeta(code);
+            return `
+                <div class="currency-item" data-index="${idx}">
+                    <div class="currency-info">
+                        <span class="drag-handle" aria-label="גרור">≡</span>
+                        <span style="font-size:22px">${meta.flag}</span>
+                        <div class="currency-text">
+                            <span class="currency-code-line">${code}</span>
+                            <span class="currency-name-line">${meta.he}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="icon-action" onclick="moveFav(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} aria-label="הזז למעלה">↑</button>
+                        <button class="icon-action" onclick="moveFav(${idx}, 1)" ${idx === favorites.length - 1 ? 'disabled' : ''} aria-label="הזז למטה">↓</button>
+                        <button class="icon-action remove" onclick="toggleFav('${code}')" ${favorites.length <= 1 ? 'disabled' : ''} aria-label="הסר">✕</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        attachDragHandlers(favList);
+
+        // 2. רשימת כל המטבעות + חיפוש בעברית ואנגלית
+        const query = (document.getElementById('currencySearch')?.value || '').trim().toLowerCase();
+        const allCodes = Array.from(new Set([
+            ...Object.keys(currencyData),
+            ...Object.keys(rates)
+        ]));
+
+        const filtered = allCodes.filter(code => {
+            if (favorites.includes(code)) return false;
+            if (!query) return true;
+            const meta = getCurrencyMeta(code);
+            return code.toLowerCase().includes(query)
+                || meta.he.toLowerCase().includes(query)
+                || meta.en.toLowerCase().includes(query);
+        });
+
+        const list = document.getElementById('modalCurrencyList');
+        if (filtered.length === 0) {
+            list.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:13px;">לא נמצאו מטבעות תואמים</div>`;
+            return;
+        }
+
+        list.innerHTML = filtered.slice(0, 60).map(code => {
+            const meta = getCurrencyMeta(code);
+            return `
+                <div class="currency-item">
+                    <div class="currency-info">
+                        <span style="font-size:22px">${meta.flag}</span>
+                        <div class="currency-text">
+                            <span class="currency-code-line">${code} · ${meta.symbol}</span>
+                            <span class="currency-name-line">${meta.he} · ${meta.en}</span>
+                        </div>
+                    </div>
+                    <button class="icon-action add" onclick="toggleFav('${code}')" aria-label="הוסף">+</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function toggleFav(code) {
+        if (favorites.includes(code)) {
+            if (favorites.length > 1) favorites = favorites.filter(c => c !== code);
+            if (baseCurrency === code) baseCurrency = favorites[0];
+        } else {
+            favorites.push(code);
+        }
+        localStorage.setItem('fav_v4', JSON.stringify(favorites));
+        renderModal();
+        render();
+    }
+
+    // יצירת אייקון PNG חד ל-iOS Home Screen
+    function generateAppleTouchIcon() {
+        try {
+            const c = document.createElement('canvas');
+            c.width = 180;
+            c.height = 180;
+            const ctx = c.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 180, 180);
+            grad.addColorStop(0, '#17153b');
+            grad.addColorStop(0.55, '#0f0c29');
+            grad.addColorStop(1, '#3b2f8f');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 180, 180);
+
+            const glow = ctx.createRadialGradient(135, 45, 5, 135, 45, 95);
+            glow.addColorStop(0, 'rgba(124, 110, 255, 0.55)');
+            glow.addColorStop(1, 'rgba(124, 110, 255, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, 180, 180);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(26, 26, 128, 128, 34);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 62px -apple-system, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('₪', 66, 82);
+            ctx.fillStyle = '#a89dff';
+            ctx.fillText('$', 115, 108);
+
+            const link = document.getElementById('appleTouchIcon');
+            if (link) link.href = c.toDataURL('image/png');
+        } catch (e) {}
+    }
+
+    // רישום Service Worker לעבודה מלאה במצב טיסה
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
+
+    generateAppleTouchIcon();
+    render();
+    fetchRates();
+</script>
+</body>
+</html>
