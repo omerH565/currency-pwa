@@ -1,4 +1,4 @@
-const CACHE_NAME = 'currency-liquid-v7';
+const CACHE_NAME = 'currency-liquid-v8';
 const APP_SHELL = [
     './',
     './index.html',
@@ -29,31 +29,36 @@ self.addEventListener('fetch', event => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
 
-    // כל פרופיל עם פרמטרים (?hue=...&fav=...) יטען את index.html מה-Cache גם אופליין
+    // Cache-First + עדכון שקט ברקע כדי למנוע המתנה לרשת והבזק לבן בפתיחה
     if (req.mode === 'navigate') {
         event.respondWith(
-            fetch(req)
-                .then(res => {
-                    if (res && res.ok) {
-                        const copy = res.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
-                    }
-                    return res;
+            caches.open(CACHE_NAME).then(cache =>
+                cache.match('./index.html').then(cached => {
+                    const networkUpdate = fetch(req).then(res => {
+                        if (res && res.ok) cache.put('./index.html', res.clone());
+                        return res;
+                    }).catch(() => cached);
+
+                    event.waitUntil(networkUpdate);
+                    return cached || networkUpdate;
                 })
-                .catch(() => caches.match('./index.html'))
+            )
         );
         return;
     }
 
     event.respondWith(
-        fetch(req)
-            .then(res => {
+        caches.match(req).then(cached => {
+            const networkUpdate = fetch(req).then(res => {
                 if (res && res.ok) {
                     const copy = res.clone();
                     caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
                 }
                 return res;
-            })
-            .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))
+            }).catch(() => cached);
+
+            event.waitUntil(networkUpdate);
+            return cached || networkUpdate;
+        })
     );
 });
