@@ -1,4 +1,4 @@
-const CACHE_NAME = 'currency-liquid-v6';
+const CACHE_NAME = 'currency-liquid-v7';
 const APP_SHELL = [
     './',
     './index.html',
@@ -28,6 +28,22 @@ self.addEventListener('fetch', event => {
 
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
+
+    // כל פרופיל עם פרמטרים (?hue=...&fav=...) יטען את index.html מה-Cache גם אופליין
+    if (req.mode === 'navigate') {
+        event.respondWith(
+            fetch(req)
+                .then(res => {
+                    if (res && res.ok) {
+                        const copy = res.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put('./index.html', copy));
+                    }
+                    return res;
+                })
+                .catch(() => caches.match('./index.html'))
+        );
+        return;
+    }
 
     event.respondWith(
         fetch(req)
