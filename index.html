@@ -8,17 +8,20 @@
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Currency">
+    <meta name="apple-mobile-web-app-title" id="appleAppTitle" content="Currency">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <link rel="apple-touch-icon" id="appleTouchIcon" href="./icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" id="appleTouchIcon" href="./icon.svg">
 
     <style>
         :root {
             --bg-top: #000000;
             --bg-base: #090915;
+            --dock-bg: rgba(15, 15, 30, 0.86);
+            --orb-1: #5b4df5;
+            --orb-2: #0ea5e9;
             --glass: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 100%);
             --glass-active: linear-gradient(155deg, rgba(124, 110, 255, 0.34) 0%, rgba(255, 255, 255, 0.13) 100%);
             --glass-border: rgba(255, 255, 255, 0.13);
@@ -27,6 +30,8 @@
             --text-muted: rgba(255, 255, 255, 0.58);
             --accent: #7c6eff;
             --accent-deep: #5b4df5;
+            --accent-glow: rgba(91, 77, 245, 0.38);
+            --accent-soft: rgba(124, 110, 255, 0.22);
             --cols: 3;
         }
 
@@ -88,7 +93,7 @@
             height: 300px;
             top: 24%;
             right: -90px;
-            background: radial-gradient(circle, #5b4df5 0%, transparent 70%);
+            background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%);
         }
 
         .ambient-bg::after {
@@ -96,7 +101,7 @@
             height: 280px;
             top: 40%;
             left: -95px;
-            background: radial-gradient(circle, #0ea5e9 0%, transparent 72%);
+            background: radial-gradient(circle, var(--orb-2) 0%, transparent 72%);
             opacity: 0.24;
         }
 
@@ -156,7 +161,7 @@
         }
 
         .status-dot.loading {
-            background: #7c6eff;
+            background: var(--accent);
             animation: pulseDot 1s ease-in-out infinite;
         }
 
@@ -230,7 +235,7 @@
             background: var(--glass-active);
             border: 1.5px solid rgba(255, 255, 255, 0.78);
             transform: scale(1.025);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 28px rgba(91, 77, 245, 0.34);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 28px var(--accent-glow);
         }
 
         .liquid-card .flag {
@@ -291,7 +296,7 @@
             width: 100%;
             margin-left: auto;
             margin-right: auto;
-            background: rgba(15, 15, 30, 0.84);
+            background: var(--dock-bg);
             backdrop-filter: blur(30px) saturate(155%);
             -webkit-backdrop-filter: blur(30px) saturate(155%);
             border-top: 1px solid rgba(255, 255, 255, 0.14);
@@ -356,20 +361,22 @@
         }
 
         .key-op {
-            background: linear-gradient(160deg, rgba(132, 118, 255, 0.92) 0%, rgba(91, 77, 245, 0.92) 100%);
+            background: linear-gradient(160deg, var(--accent) 0%, var(--accent-deep) 100%);
             border: 1px solid rgba(255, 255, 255, 0.26);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 16px rgba(91, 77, 245, 0.38);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 16px var(--accent-glow);
             font-size: 23px;
             font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
         }
 
         .key-op:active {
-            background: linear-gradient(160deg, #9d92ff 0%, #7365ff 100%);
+            filter: brightness(1.14);
         }
 
         .key-op.op-active {
             background: #ffffff;
             color: var(--accent-deep);
+            text-shadow: none;
             box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
         }
 
@@ -466,7 +473,7 @@
             top: calc(16px + env(safe-area-inset-top));
             left: 50%;
             transform: translateX(-50%) translateY(-16px);
-            background: rgba(25, 25, 48, 0.94);
+            background: rgba(20, 20, 38, 0.95);
             border: 1px solid rgba(255, 255, 255, 0.18);
             color: #fff;
             padding: 8px 16px;
@@ -477,6 +484,7 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
         }
 
         .toast.show {
@@ -488,7 +496,7 @@
         #settingsModal {
             position: fixed;
             inset: 0;
-            background: rgba(9, 9, 21, 0.96);
+            background: rgba(8, 8, 18, 0.96);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             z-index: 100;
@@ -501,7 +509,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             flex-shrink: 0;
         }
 
@@ -524,16 +532,23 @@
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             flex-grow: 1;
-            padding-bottom: 20px;
+            padding-bottom: 24px;
         }
 
         .setting-section {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             background: rgba(255, 255, 255, 0.055);
             padding: 14px;
             border-radius: 20px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .section-head-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
         }
 
         .section-label {
@@ -544,11 +559,228 @@
             margin-bottom: 10px;
         }
 
+        .section-head-row .section-label {
+            margin-bottom: 0;
+        }
+
+        .reset-link {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+
         .sub-label {
             font-size: 11px;
             color: var(--text-muted);
             display: block;
             margin: 12px 0 6px;
+        }
+
+        /* מד צבעים רציף */
+        .hue-slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            direction: ltr;
+        }
+
+        .hue-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 24px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: linear-gradient(
+                to right,
+                #e04a78 0%,
+                #de632c 12%,
+                #c29200 25%,
+                #51a838 38%,
+                #00a896 52%,
+                #2686e5 65%,
+                #6859f2 77%,
+                #b84be0 89%,
+                #e04a78 100%
+            );
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            touch-action: pan-x;
+        }
+
+        .hue-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid var(--accent-deep);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+        }
+
+        .hue-slider::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid var(--accent-deep);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+        }
+
+        /* סטודיו אייקונים */
+        .studio-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .icon-preview-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        #iconPreviewCanvas {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.18);
+            display: block;
+        }
+
+        .icon-preview-caption {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.85);
+            max-width: 74px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+        }
+
+        .studio-name-col {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .studio-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.34);
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .studio-input::placeholder {
+            color: rgba(255, 255, 255, 0.38);
+        }
+
+        .emoji-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .emoji-chip {
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .emoji-chip:active {
+            background: var(--accent-soft);
+            transform: scale(0.94);
+        }
+
+        .photo-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .photo-btn-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .studio-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.09);
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            touch-action: manipulation;
+        }
+
+        .studio-btn.primary {
+            background: linear-gradient(160deg, var(--accent) 0%, var(--accent-deep) 100%);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .studio-btn.danger {
+            flex: 0 0 auto;
+            color: #ff6961;
+            border-color: rgba(255, 69, 58, 0.3);
+            background: rgba(255, 69, 58, 0.1);
+        }
+
+        .badge-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 4px 2px;
+            cursor: pointer;
+        }
+
+        .studio-install-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .install-hint {
+            font-size: 11.5px;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.68);
         }
 
         .col-switcher {
@@ -567,9 +799,10 @@
             border-radius: 10px;
             color: rgba(255, 255, 255, 0.72);
             text-align: center;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
+            font-family: inherit;
             touch-action: manipulation;
             transition: background 0.15s ease, color 0.15s ease;
         }
@@ -577,7 +810,7 @@
         .col-btn.active {
             background: var(--accent-deep);
             color: white;
-            box-shadow: 0 2px 10px rgba(91, 77, 245, 0.45);
+            box-shadow: 0 2px 10px var(--accent-glow);
         }
 
         .search-input {
@@ -609,7 +842,7 @@
         .currency-item:last-child { border-bottom: none; }
 
         .currency-item.dragging {
-            background: rgba(124, 110, 255, 0.22);
+            background: var(--accent-soft);
             border-radius: 12px;
             padding-inline: 8px;
         }
@@ -743,10 +976,85 @@
 
 <div id="settingsModal">
     <div class="modal-header">
-        <h2 style="margin:0; font-size:20px; font-weight:700;">הגדרות ומטבעות</h2>
+        <h2 style="margin:0; font-size:20px; font-weight:700;">הגדרות ועיצוב</h2>
         <button class="modal-close" onclick="toggleModal(false)" aria-label="סגור">✕</button>
     </div>
     <div class="modal-content">
+        <!-- סקאלת צבעים -->
+        <div class="setting-section">
+            <div class="section-head-row">
+                <label class="section-label">צבע האפליקציה</label>
+                <button class="reset-link" onclick="resetHue()">איפוס צבע</button>
+            </div>
+            <div class="hue-slider-wrap">
+                <input type="range" id="hueSlider" class="hue-slider" min="0" max="360" step="1" value="277" oninput="onHueInput(this.value)">
+            </div>
+        </div>
+
+        <!-- סטודיו אייקונים -->
+        <div class="setting-section">
+            <label class="section-label">סטודיו אייקון למסך הבית</label>
+            <div class="studio-preview-row">
+                <div class="icon-preview-box">
+                    <canvas id="iconPreviewCanvas" width="180" height="180"></canvas>
+                    <span class="icon-preview-caption" id="iconPreviewCaption">Currency</span>
+                </div>
+                <div class="studio-name-col">
+                    <span class="sub-label" style="margin-top:0">שם האפליקציה במסך הבית</span>
+                    <input type="text" id="appNameInput" class="studio-input" maxlength="16" placeholder="למשל: יפן 🇯🇵 / Currency" oninput="onAppNameInput(this.value)">
+                </div>
+            </div>
+
+            <span class="sub-label">סגנון האייקון</span>
+            <div class="col-switcher">
+                <button class="col-btn" id="istyle-glass" onclick="setIconStyle('glass')">זכוכית</button>
+                <button class="col-btn" id="istyle-minimal" onclick="setIconStyle('minimal')">נקי</button>
+                <button class="col-btn" id="istyle-neon" onclick="setIconStyle('neon')">ניאון</button>
+            </div>
+
+            <span class="sub-label">תוכן האייקון</span>
+            <div class="col-switcher">
+                <button class="col-btn" id="imode-symbols" onclick="setIconMode('symbols')">₪ / $</button>
+                <button class="col-btn" id="imode-emoji" onclick="setIconMode('emoji')">אימוג׳י / טקסט</button>
+                <button class="col-btn" id="imode-photo" onclick="setIconMode('photo')">תמונה</button>
+            </div>
+
+            <div id="emojiControls" style="display:none; margin-top:10px;">
+                <input type="text" id="iconEmojiInput" class="studio-input" maxlength="4" placeholder="הקלד אימוג׳י או עד 3 תווים (✈️ / 🇯🇵 / FX)" oninput="onIconEmojiInput(this.value)">
+                <div class="emoji-chips">
+                    <button class="emoji-chip" onclick="pickEmoji('🇯🇵')">🇯🇵</button>
+                    <button class="emoji-chip" onclick="pickEmoji('🇪🇺')">🇪🇺</button>
+                    <button class="emoji-chip" onclick="pickEmoji('🇺🇸')">🇺🇸</button>
+                    <button class="emoji-chip" onclick="pickEmoji('🇬🇧')">🇬🇧</button>
+                    <button class="emoji-chip" onclick="pickEmoji('🇹🇭')">🇹🇭</button>
+                    <button class="emoji-chip" onclick="pickEmoji('✈️')">✈️</button>
+                    <button class="emoji-chip" onclick="pickEmoji('💸')">💸</button>
+                    <button class="emoji-chip" onclick="pickEmoji('🔥')">🔥</button>
+                </div>
+            </div>
+
+            <div id="photoControls" class="photo-controls" style="display:none;">
+                <input type="file" id="iconPhotoInput" accept="image/*" style="display:none" onchange="onPhotoUpload(event)">
+                <div class="photo-btn-row">
+                    <button class="studio-btn" onclick="document.getElementById('iconPhotoInput').click()">בחר תמונה מהגלריה</button>
+                    <button class="studio-btn danger" id="clearPhotoBtn" style="display:none" onclick="clearPhoto()">הסר</button>
+                </div>
+                <label class="badge-toggle">
+                    <span>הצג תגית ₪$ קטנה בפינת התמונה</span>
+                    <input type="checkbox" id="photoBadgeCheck" checked onchange="togglePhotoBadge(this.checked)">
+                </label>
+            </div>
+
+            <div class="studio-install-box">
+                <div class="install-hint" id="studioInstallHint"></div>
+                <div class="photo-btn-row">
+                    <a class="studio-btn primary" id="openInSafariLink" target="_blank" rel="noopener" style="display:none">פתח ב-Safari להוספה למסך הבית</a>
+                    <button class="studio-btn" onclick="copyProfileLink()">העתק קישור לפרופיל</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- תצוגה וכרטיסיות -->
         <div class="setting-section">
             <label class="section-label">תצוגה וכרטיסיות</label>
             <div class="col-switcher">
@@ -777,10 +1085,11 @@
 </div>
 
 <script>
+    const isStandaloneApp = window.navigator.standalone === true
+        || window.matchMedia('(display-mode: standalone)').matches;
+
     function applyStandaloneMode() {
-        const isStandalone = window.navigator.standalone === true
-            || window.matchMedia('(display-mode: standalone)').matches;
-        document.documentElement.classList.toggle('is-standalone', isStandalone);
+        document.documentElement.classList.toggle('is-standalone', isStandaloneApp);
     }
     applyStandaloneMode();
 
@@ -855,6 +1164,7 @@
     const zeroDecimalCurrencies = new Set(["JPY", "HUF", "KRW", "VND", "IDR", "CLP", "ISK", "COP", "TWD"]);
     const OPERATORS = new Set(["+", "-", "*", "/"]);
     const OP_DISPLAY = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+    const DEFAULT_HUE = 277;
 
     const API_ENDPOINTS = [
         "https://open.er-api.com/v6/latest/USD",
@@ -865,27 +1175,283 @@
         return currencyData[code] || { flag: "🌐", symbol: code + " ", he: code, en: code };
     }
 
-    const savedFavs = JSON.parse(localStorage.getItem('fav_v4') || 'null');
-    let favorites = Array.isArray(savedFavs) && savedFavs.length > 0
-        ? savedFavs.filter(c => typeof c === 'string')
-        : ["ILS", "USD", "EUR", "GBP", "JPY", "AUD"];
+    // הפרדת אחסון לפרופיל לפי ה-URL הראשוני (כדי שכמה אפליקציות צבעוניות לא ידרסו אחת את השנייה)
+    const initialParams = new URLSearchParams(window.location.search);
+    const hasUrlProfile = initialParams.has('hue') || initialParams.has('fav') || initialParams.has('style') || initialParams.has('name') || initialParams.has('emoji');
+    const storagePrefix = (isStandaloneApp && hasUrlProfile) ? `p_${window.location.search}_` : '';
+
+    function readStore(key, fallbackKey) {
+        if (storagePrefix) {
+            const scoped = localStorage.getItem(storagePrefix + key);
+            if (scoped !== null) return scoped;
+        }
+        return localStorage.getItem(fallbackKey || key);
+    }
+
+    function writeStore(key, value, legacyKey) {
+        if (storagePrefix) {
+            localStorage.setItem(storagePrefix + key, value);
+        } else {
+            localStorage.setItem(legacyKey || key, value);
+        }
+    }
+
+    // טעינת מצב התחלתי (URL מקבל עדיפות בפתיחה ראשונה של פרופיל)
+    const urlFavs = initialParams.get('fav')
+        ? initialParams.get('fav').split(',').map(s => s.trim().toUpperCase()).filter(Boolean)
+        : null;
+    const savedFavs = JSON.parse(readStore('fav', 'fav_v4') || 'null');
+    let favorites = (storagePrefix && savedFavs)
+        ? savedFavs
+        : (urlFavs && urlFavs.length > 0 ? urlFavs : (Array.isArray(savedFavs) && savedFavs.length > 0 ? savedFavs : ["ILS", "USD", "EUR", "GBP", "JPY", "AUD"]));
     if (favorites.length === 0) favorites = ["ILS", "USD", "EUR", "GBP"];
 
-    let baseCurrency = localStorage.getItem('base_v4') || favorites[0];
+    let baseCurrency = readStore('base', 'base_v4') || initialParams.get('base') || favorites[0];
     if (!favorites.includes(baseCurrency)) baseCurrency = favorites[0];
 
-    let colCount = parseInt(localStorage.getItem('col_v4')) || 3;
-    let calcSize = localStorage.getItem('calc_size_v5') || 'normal';
+    let colCount = parseInt(readStore('col', 'col_v4') || initialParams.get('cols') || '3', 10) || 3;
+    let calcSize = readStore('calc_size', 'calc_size_v5') || initialParams.get('size') || 'normal';
 
+    const storedHue = readStore('theme_hue', 'theme_hue_v6');
+    let themeHue = storedHue !== null
+        ? parseInt(storedHue, 10)
+        : (initialParams.has('hue') ? parseInt(initialParams.get('hue'), 10) : DEFAULT_HUE);
+    if (isNaN(themeHue)) themeHue = DEFAULT_HUE;
+
+    let iconStyle = readStore('icon_style', 'icon_style_v6') || initialParams.get('style') || 'glass';
+    let iconMode = readStore('icon_mode', 'icon_mode_v6') || initialParams.get('mode') || (initialParams.get('emoji') ? 'emoji' : 'symbols');
+    let iconEmoji = readStore('icon_emoji', 'icon_emoji_v6') ?? initialParams.get('emoji') ?? '✈️';
+    let appName = readStore('app_name', 'app_name_v6') ?? initialParams.get('name') ?? 'Currency';
+    let iconPhotoData = readStore('icon_photo', 'icon_photo_v6') || '';
+    let photoBadge = (readStore('photo_badge', 'photo_badge_v6') ?? '1') !== '0';
+
+    let loadedPhotoImg = null;
     let tokens = ["100"];
     let currentInput = "100";
     let justEvaluated = false;
     let rates = {};
     let toastTimer = null;
+    let urlSyncTimer = null;
+    let iconLinkTimer = null;
 
     const cached = JSON.parse(localStorage.getItem('rates_cache_v4') || 'null');
     if (cached && cached.rates) {
         rates = cached.rates;
+    }
+
+    // המרת OKLCH ל-RGB כדי לשמור על בהירות אחידה ותאימות 100% בין CSS ל-Canvas
+    function oklchToRgb(L, C, hDeg) {
+        const h = (hDeg * Math.PI) / 180;
+        const a = C * Math.cos(h);
+        const b = C * Math.sin(h);
+
+        const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+        const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+        const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+
+        const l = l_ * l_ * l_;
+        const m = m_ * m_ * m_;
+        const s = s_ * s_ * s_;
+
+        const rLin = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+        const gLin = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+        const bLin = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+
+        const gamma = c => {
+            const clamped = Math.max(0, Math.min(1, c));
+            return Math.round((clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055) * 255);
+        };
+
+        return [gamma(rLin), gamma(gLin), gamma(bLin)];
+    }
+
+    function rgbStr(rgb, alpha = 1) {
+        return alpha === 1 ? `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})` : `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+    }
+
+    function applyThemeColor(hue) {
+        const h = ((Number(hue) % 360) + 360) % 360;
+        const root = document.documentElement.style;
+
+        const bgBase = oklchToRgb(0.145, 0.028, h);
+        const dockBg = oklchToRgb(0.175, 0.028, h);
+        const accent = oklchToRgb(0.62, 0.19, h);
+        const accentDeep = oklchToRgb(0.51, 0.20, h);
+        const accentLight = oklchToRgb(0.72, 0.16, h);
+        const orb2 = oklchToRgb(0.60, 0.16, (h + 315) % 360);
+
+        root.setProperty('--bg-base', rgbStr(bgBase));
+        root.setProperty('--dock-bg', rgbStr(dockBg, 0.86));
+        root.setProperty('--orb-1', rgbStr(accentDeep));
+        root.setProperty('--orb-2', rgbStr(orb2));
+        root.setProperty('--accent', rgbStr(accent));
+        root.setProperty('--accent-deep', rgbStr(accentDeep));
+        root.setProperty('--accent-glow', rgbStr(accentDeep, 0.42));
+        root.setProperty('--accent-soft', rgbStr(accent, 0.24));
+        root.setProperty('--glass-active', `linear-gradient(155deg, ${rgbStr(accentLight, 0.34)} 0%, rgba(255, 255, 255, 0.13) 100%)`);
+    }
+
+    function buildProfileUrl() {
+        const url = new URL(window.location.href);
+        url.search = '';
+        url.searchParams.set('hue', String(themeHue));
+        url.searchParams.set('style', iconStyle);
+        url.searchParams.set('mode', iconMode === 'photo' ? 'symbols' : iconMode);
+        if (iconMode === 'emoji' && iconEmoji) url.searchParams.set('emoji', iconEmoji);
+        if (appName && appName !== 'Currency') url.searchParams.set('name', appName);
+        url.searchParams.set('fav', favorites.join(','));
+        url.searchParams.set('base', baseCurrency);
+        url.searchParams.set('cols', String(colCount));
+        if (calcSize !== 'normal') url.searchParams.set('size', calcSize);
+        return url.toString();
+    }
+
+    function syncProfileToUrl() {
+        clearTimeout(urlSyncTimer);
+        urlSyncTimer = setTimeout(() => {
+            const fullUrl = buildProfileUrl();
+            const openLink = document.getElementById('openInSafariLink');
+            if (openLink) openLink.href = fullUrl;
+
+            // מעדכן את כתובת הדפדפן רק ב-Safari (לא בתוך Standalone כדי לשמור על מפתח הפרופיל)
+            if (!isStandaloneApp) {
+                try {
+                    window.history.replaceState(null, '', fullUrl);
+                } catch (e) {}
+            }
+        }, 200);
+    }
+
+    function applyAppTitle() {
+        const cleanTitle = (appName || '').trim() || 'Currency';
+        document.title = cleanTitle;
+        const meta = document.getElementById('appleAppTitle');
+        if (meta) meta.setAttribute('content', cleanTitle);
+        const cap = document.getElementById('iconPreviewCaption');
+        if (cap) cap.innerText = cleanTitle;
+    }
+
+    function onHueInput(val) {
+        themeHue = parseInt(val, 10) || 0;
+        writeStore('theme_hue', String(themeHue), 'theme_hue_v6');
+        applyThemeColor(themeHue);
+        generateAppleTouchIcon(true);
+        syncProfileToUrl();
+    }
+
+    function resetHue() {
+        themeHue = DEFAULT_HUE;
+        const slider = document.getElementById('hueSlider');
+        if (slider) slider.value = String(DEFAULT_HUE);
+        writeStore('theme_hue', String(themeHue), 'theme_hue_v6');
+        applyThemeColor(themeHue);
+        generateAppleTouchIcon(false);
+        syncProfileToUrl();
+    }
+
+    function setIconStyle(style) {
+        iconStyle = style;
+        writeStore('icon_style', style, 'icon_style_v6');
+        generateAppleTouchIcon(false);
+        syncProfileToUrl();
+        renderModal();
+    }
+
+    function setIconMode(mode) {
+        iconMode = mode;
+        writeStore('icon_mode', mode, 'icon_mode_v6');
+        generateAppleTouchIcon(false);
+        syncProfileToUrl();
+        renderModal();
+    }
+
+    function onIconEmojiInput(val) {
+        iconEmoji = val;
+        writeStore('icon_emoji', val, 'icon_emoji_v6');
+        generateAppleTouchIcon(true);
+        syncProfileToUrl();
+    }
+
+    function pickEmoji(em) {
+        iconMode = 'emoji';
+        iconEmoji = em;
+        writeStore('icon_mode', 'emoji', 'icon_mode_v6');
+        writeStore('icon_emoji', em, 'icon_emoji_v6');
+        const input = document.getElementById('iconEmojiInput');
+        if (input) input.value = em;
+        generateAppleTouchIcon(false);
+        syncProfileToUrl();
+        renderModal();
+    }
+
+    function onAppNameInput(val) {
+        appName = val;
+        writeStore('app_name', val, 'app_name_v6');
+        applyAppTitle();
+        syncProfileToUrl();
+    }
+
+    function togglePhotoBadge(checked) {
+        photoBadge = checked;
+        writeStore('photo_badge', checked ? '1' : '0', 'photo_badge_v6');
+        generateAppleTouchIcon(false);
+    }
+
+    function clearPhoto() {
+        iconPhotoData = '';
+        loadedPhotoImg = null;
+        writeStore('icon_photo', '', 'icon_photo_v6');
+        const input = document.getElementById('iconPhotoInput');
+        if (input) input.value = '';
+        generateAppleTouchIcon(false);
+        renderModal();
+    }
+
+    function onPhotoUpload(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+                // דחיסה ל-180x180 כדי לשמור קל ומהיר ב-localStorage
+                const temp = document.createElement('canvas');
+                temp.width = 180;
+                temp.height = 180;
+                const tctx = temp.getContext('2d');
+                const side = Math.min(img.width, img.height);
+                const sx = (img.width - side) / 2;
+                const sy = (img.height - side) / 2;
+                tctx.drawImage(img, sx, sy, side, side, 0, 0, 180, 180);
+
+                iconPhotoData = temp.toDataURL('image/jpeg', 0.85);
+                try {
+                    writeStore('icon_photo', iconPhotoData, 'icon_photo_v6');
+                } catch (err) {}
+
+                loadedPhotoImg = new Image();
+                loadedPhotoImg.onload = () => {
+                    iconMode = 'photo';
+                    writeStore('icon_mode', 'photo', 'icon_mode_v6');
+                    generateAppleTouchIcon(false);
+                    renderModal();
+                    showToast("התמונה עודכנה באייקון");
+                };
+                loadedPhotoImg.src = iconPhotoData;
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function copyProfileLink() {
+        const url = buildProfileUrl();
+        try {
+            await navigator.clipboard.writeText(url);
+            showToast("הקישור הועתק — פתח ב-Safari להוספה");
+        } catch (e) {
+            showToast("העתק ישירות משורת הכתובת");
+        }
     }
 
     function applyCalcLayout() {
@@ -897,8 +1463,9 @@
 
     function setCalcSize(size) {
         calcSize = size;
-        localStorage.setItem('calc_size_v5', size);
+        writeStore('calc_size', size, 'calc_size_v5');
         applyCalcLayout();
+        syncProfileToUrl();
         renderModal();
     }
 
@@ -908,7 +1475,7 @@
         el.innerText = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
     }
 
     function setStatus(text, state = 'live') {
@@ -1194,7 +1761,8 @@
             justEvaluated = false;
         }
         baseCurrency = code;
-        localStorage.setItem('base_v4', code);
+        writeStore('base', code, 'base_v4');
+        syncProfileToUrl();
         render();
         if (Object.keys(rates).length === 0) fetchRates();
     }
@@ -1206,12 +1774,14 @@
             const search = document.getElementById('currencySearch');
             if (search) search.value = '';
             renderModal();
+            generateAppleTouchIcon(false);
         }
     }
 
     function setCols(n) {
         colCount = n;
-        localStorage.setItem('col_v4', n);
+        writeStore('col', String(n), 'col_v4');
+        syncProfileToUrl();
         render();
         renderModal();
     }
@@ -1221,7 +1791,8 @@
         if (target < 0 || target >= favorites.length) return;
         const [moved] = favorites.splice(index, 1);
         favorites.splice(target, 0, moved);
-        localStorage.setItem('fav_v4', JSON.stringify(favorites));
+        writeStore('fav', JSON.stringify(favorites), 'fav_v4');
+        syncProfileToUrl();
         renderModal();
         render();
     }
@@ -1250,7 +1821,8 @@
                             const [moved] = favorites.splice(dragIdx, 1);
                             favorites.splice(targetIdx, 0, moved);
                             dragIdx = targetIdx;
-                            localStorage.setItem('fav_v4', JSON.stringify(favorites));
+                            writeStore('fav', JSON.stringify(favorites), 'fav_v4');
+                            syncProfileToUrl();
                             render();
                             const children = [...container.children];
                             if (targetIdx < children.indexOf(dragEl)) {
@@ -1278,6 +1850,49 @@
     }
 
     function renderModal() {
+        // סליידר וסטודיו אייקונים
+        const hueSlider = document.getElementById('hueSlider');
+        if (hueSlider) hueSlider.value = String(themeHue);
+
+        const nameInput = document.getElementById('appNameInput');
+        if (nameInput && document.activeElement !== nameInput) nameInput.value = appName;
+
+        const emojiInput = document.getElementById('iconEmojiInput');
+        if (emojiInput && document.activeElement !== emojiInput) emojiInput.value = iconEmoji;
+
+        ['glass', 'minimal', 'neon'].forEach(st => {
+            const btn = document.getElementById('istyle-' + st);
+            if (btn) btn.className = st === iconStyle ? 'col-btn active' : 'col-btn';
+        });
+
+        ['symbols', 'emoji', 'photo'].forEach(md => {
+            const btn = document.getElementById('imode-' + md);
+            if (btn) btn.className = md === iconMode ? 'col-btn active' : 'col-btn';
+        });
+
+        const emojiCtrl = document.getElementById('emojiControls');
+        const photoCtrl = document.getElementById('photoControls');
+        if (emojiCtrl) emojiCtrl.style.display = iconMode === 'emoji' ? 'block' : 'none';
+        if (photoCtrl) photoCtrl.style.display = iconMode === 'photo' ? 'flex' : 'none';
+
+        const clearBtn = document.getElementById('clearPhotoBtn');
+        if (clearBtn) clearBtn.style.display = iconPhotoData ? 'inline-flex' : 'none';
+
+        const badgeCheck = document.getElementById('photoBadgeCheck');
+        if (badgeCheck) badgeCheck.checked = photoBadge;
+
+        const hint = document.getElementById('studioInstallHint');
+        const openLink = document.getElementById('openInSafariLink');
+        if (openLink) {
+            openLink.href = buildProfileUrl();
+            openLink.style.display = isStandaloneApp ? 'inline-flex' : 'none';
+        }
+        if (hint) {
+            hint.innerText = isStandaloneApp
+                ? 'iOS לא מאפשרת לשנות אייקון שכבר הותקן. כדי להוסיף אייקון חדש בעיצוב הזה למסך הבית, לחץ על "פתח ב-Safari" ואז שיתוף ← הוסף למסך הבית.'
+                : 'העיצוב והצבע מוכנים! לחץ ב-Safari על כפתור השיתוף למטה ← "הוסף למסך הבית" כדי לשמור כאפליקציה עצמאית באייקון הזה.';
+        }
+
         [2, 3, 4].forEach(n => {
             const btn = document.getElementById('col' + n);
             if (btn) btn.className = n === colCount ? 'col-btn active' : 'col-btn';
@@ -1356,49 +1971,162 @@
         } else {
             favorites.push(code);
         }
-        localStorage.setItem('fav_v4', JSON.stringify(favorites));
+        writeStore('fav', JSON.stringify(favorites), 'fav_v4');
+        syncProfileToUrl();
         renderModal();
         render();
     }
 
-    function generateAppleTouchIcon() {
+    function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        if (ctx.roundRect) {
+            ctx.roundRect(x, y, w, h, r);
+        } else {
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+        }
+        ctx.closePath();
+    }
+
+    function commitAppleTouchIconLink(dataUrl) {
         try {
-            const c = document.createElement('canvas');
+            const old = document.getElementById('appleTouchIcon');
+            const fresh = document.createElement('link');
+            fresh.id = 'appleTouchIcon';
+            fresh.rel = 'apple-touch-icon';
+            fresh.sizes = '180x180';
+            fresh.href = dataUrl;
+            if (old && old.parentNode) old.parentNode.replaceChild(fresh, old);
+            else document.head.appendChild(fresh);
+        } catch (e) {}
+    }
+
+    function generateAppleTouchIcon(debounceLink = false) {
+        try {
+            const c = document.getElementById('iconPreviewCanvas') || document.createElement('canvas');
             c.width = 180;
             c.height = 180;
             const ctx = c.getContext('2d');
 
-            const grad = ctx.createLinearGradient(0, 0, 180, 180);
-            grad.addColorStop(0, '#17153b');
-            grad.addColorStop(0.55, '#0f0c29');
-            grad.addColorStop(1, '#3b2f8f');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 180, 180);
+            const h = themeHue;
+            const dark1 = oklchToRgb(0.20, 0.06, h);
+            const dark2 = oklchToRgb(0.11, 0.03, h);
+            const mid = oklchToRgb(0.42, 0.17, h);
+            const bright = oklchToRgb(0.66, 0.20, h);
+            const accentSoft = oklchToRgb(0.78, 0.16, h);
+            const altHue = oklchToRgb(0.58, 0.19, (h + 325) % 360);
 
-            const glow = ctx.createRadialGradient(135, 45, 5, 135, 45, 95);
-            glow.addColorStop(0, 'rgba(124, 110, 255, 0.55)');
-            glow.addColorStop(1, 'rgba(124, 110, 255, 0)');
-            ctx.fillStyle = glow;
-            ctx.fillRect(0, 0, 180, 180);
+            // 1. רקע האייקון
+            if (iconMode === 'photo' && loadedPhotoImg) {
+                ctx.drawImage(loadedPhotoImg, 0, 0, 180, 180);
+                if (iconStyle === 'neon') {
+                    ctx.strokeStyle = rgbStr(bright, 0.9);
+                    ctx.lineWidth = 10;
+                    drawRoundRect(ctx, 8, 8, 164, 164, 34);
+                    ctx.stroke();
+                } else if (iconStyle === 'glass') {
+                    const sheen = ctx.createLinearGradient(0, 0, 0, 90);
+                    sheen.addColorStop(0, 'rgba(255,255,255,0.22)');
+                    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = sheen;
+                    ctx.fillRect(0, 0, 180, 90);
+                }
+            } else if (iconStyle === 'neon') {
+                const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                grad.addColorStop(0, rgbStr(bright));
+                grad.addColorStop(0.55, rgbStr(mid));
+                grad.addColorStop(1, rgbStr(altHue));
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
 
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.roundRect(26, 26, 128, 128, 34);
-            ctx.fill();
-            ctx.stroke();
+                const sheen = ctx.createRadialGradient(45, 35, 5, 45, 35, 130);
+                sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
+                sheen.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = sheen;
+                ctx.fillRect(0, 0, 180, 180);
+            } else if (iconStyle === 'minimal') {
+                const grad = ctx.createLinearGradient(0, 0, 0, 180);
+                grad.addColorStop(0, rgbStr(dark2));
+                grad.addColorStop(1, '#050508');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
 
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '700 62px -apple-system, system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('₪', 66, 82);
-            ctx.fillStyle = '#a89dff';
-            ctx.fillText('$', 115, 108);
+                ctx.strokeStyle = rgbStr(bright, 0.72);
+                ctx.lineWidth = 3.5;
+                drawRoundRect(ctx, 20, 20, 140, 140, 36);
+                ctx.stroke();
+            } else {
+                // Liquid Glass (ברירת מחדל)
+                const grad = ctx.createLinearGradient(0, 0, 180, 180);
+                grad.addColorStop(0, rgbStr(dark1));
+                grad.addColorStop(0.55, rgbStr(dark2));
+                grad.addColorStop(1, rgbStr(mid));
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 180, 180);
 
-            const link = document.getElementById('appleTouchIcon');
-            if (link) link.href = c.toDataURL('image/png');
+                const glow = ctx.createRadialGradient(138, 42, 6, 138, 42, 100);
+                glow.addColorStop(0, rgbStr(bright, 0.65));
+                glow.addColorStop(1, rgbStr(bright, 0));
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, 180, 180);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+                ctx.lineWidth = 2.5;
+                drawRoundRect(ctx, 26, 26, 128, 128, 34);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // 2. תוכן האייקון
+            if (iconMode === 'photo' && loadedPhotoImg) {
+                if (photoBadge) {
+                    ctx.fillStyle = 'rgba(9, 9, 21, 0.76)';
+                    ctx.strokeStyle = rgbStr(accentSoft, 0.85);
+                    ctx.lineWidth = 2;
+                    drawRoundRect(ctx, 106, 124, 60, 40, 14);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '700 22px -apple-system, system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('₪$', 136, 145);
+                }
+            } else if (iconMode === 'emoji') {
+                const text = (iconEmoji || '✈️').trim() || '✈️';
+                const chars = Array.from(text).length;
+                const fontSize = chars === 1 ? 82 : chars === 2 ? 62 : 44;
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${fontSize}px -apple-system, "Apple Color Emoji", system-ui, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, 90, 95);
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 62px -apple-system, system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('₪', 66, 82);
+                ctx.fillStyle = iconStyle === 'neon' ? 'rgba(255,255,255,0.88)' : rgbStr(accentSoft);
+                ctx.fillText('$', 115, 108);
+            }
+
+            const dataUrl = c.toDataURL('image/png');
+            if (debounceLink) {
+                clearTimeout(iconLinkTimer);
+                iconLinkTimer = setTimeout(() => commitAppleTouchIconLink(dataUrl), 140);
+            } else {
+                commitAppleTouchIconLink(dataUrl);
+            }
         } catch (e) {}
     }
 
@@ -1408,8 +2136,18 @@
         });
     }
 
+    applyThemeColor(themeHue);
+    applyAppTitle();
     applyCalcLayout();
-    generateAppleTouchIcon();
+
+    if (iconPhotoData) {
+        loadedPhotoImg = new Image();
+        loadedPhotoImg.onload = () => generateAppleTouchIcon(false);
+        loadedPhotoImg.src = iconPhotoData;
+    } else {
+        generateAppleTouchIcon(false);
+    }
+
     render();
     fetchRates();
 </script>
