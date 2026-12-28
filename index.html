@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" style="background:#000000">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -917,7 +917,7 @@
         }
     </style>
 </head>
-<body>
+<body style="background:#000000">
 
 <div class="ambient-bg"></div>
 <div class="toast" id="toast"></div>
@@ -2137,7 +2137,30 @@
             }
         } catch (e) {}
     }
+    
+    function generateAppleStartupImage() {
+        try {
+            const dpr = window.devicePixelRatio || 3;
+            const w = Math.round(window.screen.width * dpr);
+            const h = Math.round(window.screen.height * dpr);
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, w, h);
 
+            const old = document.getElementById('appleStartupImage');
+            const link = document.createElement('link');
+            link.id = 'appleStartupImage';
+            link.rel = 'apple-touch-startup-image';
+            link.media = `(device-width: ${window.screen.width}px) and (device-height: ${window.screen.height}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: portrait)`;
+            link.href = c.toDataURL('image/png');
+            if (old && old.parentNode) old.parentNode.replaceChild(link, old);
+            else document.head.appendChild(link);
+        } catch (e) {}
+    }
+    
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2147,6 +2170,7 @@
     applyThemeColor(themeHue);
     applyAppTitle();
     applyCalcLayout();
+    generateAppleStartupImage();
 
     if (iconPhotoData) {
         loadedPhotoImg = new Image();
