@@ -1048,8 +1048,8 @@
             <div class="studio-install-box">
                 <div class="install-hint" id="studioInstallHint"></div>
                 <div class="photo-btn-row">
-                    <a class="studio-btn primary" id="openInSafariLink" target="_blank" rel="noopener" style="display:none">פתח ב-Safari להוספה למסך הבית</a>
-                    <button class="studio-btn" onclick="copyProfileLink()">העתק קישור לפרופיל</button>
+                    <button class="studio-btn primary" id="shareProfileBtn" onclick="shareProfile()">שתף (Share)</button>
+                    <button class="studio-btn" onclick="copyProfileLink()">העתק קישור</button>
                 </div>
             </div>
         </div>
@@ -1443,7 +1443,20 @@
         };
         reader.readAsDataURL(file);
     }
+    async function shareProfile() {
+        const url = buildProfileUrl();
+        const title = (appName || '').trim() || 'Currency Liquid';
 
+        if (navigator.share) {
+            try {
+                await navigator.share({ title, url });
+                return;
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+        }
+        await copyProfileLink();
+    }
     async function copyProfileLink() {
         const url = buildProfileUrl();
         try {
@@ -1882,14 +1895,9 @@
         if (badgeCheck) badgeCheck.checked = photoBadge;
 
         const hint = document.getElementById('studioInstallHint');
-        const openLink = document.getElementById('openInSafariLink');
-        if (openLink) {
-            openLink.href = buildProfileUrl();
-            openLink.style.display = isStandaloneApp ? 'inline-flex' : 'none';
-        }
         if (hint) {
             hint.innerText = isStandaloneApp
-                ? 'iOS לא מאפשרת לשנות אייקון שכבר הותקן. כדי להוסיף אייקון חדש בעיצוב הזה למסך הבית, לחץ על "פתח ב-Safari" ואז שיתוף ← הוסף למסך הבית.'
+                ? 'לחץ על "שתף" לשיתוף העיצוב, או "העתק קישור" ופתח ב-Safari ← שיתוף ← הוסף למסך הבית ליצירת אייקון חדש.'
                 : 'העיצוב והצבע מוכנים! לחץ ב-Safari על כפתור השיתוף למטה ← "הוסף למסך הבית" כדי לשמור כאפליקציה עצמאית באייקון הזה.';
         }
 
